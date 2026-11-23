@@ -1,0 +1,72 @@
+from typing import List, Dict, Optional, Any
+from pydantic import BaseModel, Field
+
+class DealFinancials(BaseModel):
+    cash_needed: float
+    loan_amount: float
+    debt_service: float
+    setup_total: float
+    setup_with_buffer: float
+    cash_flow: Dict[str, float]  # low, mid, high
+    coc: Dict[str, float]        # low, mid, high
+    est_year1_tax_savings: float
+    tax_roi: float
+
+class PlanMetadata(BaseModel):
+    has_alternate_plan: bool = False
+    alternate_deal_id: Optional[str] = None
+    plan_type: Optional[str] = None  # "Light Plan" or "Full Plan"
+    plan_comparison_note: Optional[str] = None
+    cash_difference: Optional[float] = None
+    revenue_difference: Optional[float] = None
+
+class RecommendationItem(BaseModel):
+    deal_id: str
+    rank: int
+    address: Optional[str] = None
+    city: str
+    state: str
+    market_name: str
+    setting: str
+    purchase_price: float
+    bedrooms: Optional[int] = None
+    baths: Optional[float] = None
+    lot_acres: Optional[float] = None
+    turnkey: bool = False
+    financials: DealFinancials
+    fit_score: float
+    why_this_deal: str
+    compromise: Optional[str] = None
+    next_step: Optional[str] = None
+    plan_metadata: Optional[PlanMetadata] = None
+    evidence_tags: List[str] = Field(default_factory=list)
+    highlights: List[str] = Field(default_factory=list)
+    analyst_notes: Optional[str] = None
+
+class ExcludedDealItem(BaseModel):
+    deal_id: str
+    address: Optional[str] = None
+    city: str
+    state: str
+    market_name: str
+    purchase_price: float
+    bedrooms: Optional[int] = None
+    rule_broken: str  # "budget_exceeded", "avoid_market", "min_bedrooms", "low_coc", "unverified_bedrooms"
+    rule_explanation: str
+    calculated_cash_needed: Optional[float] = None
+    calculated_low_coc: Optional[float] = None
+    calculated_low_cf: Optional[float] = None
+    status: str = "excluded"  # "excluded" or "needs_verification"
+    projected_specs: Optional[str] = None
+
+class RecommendationResponse(BaseModel):
+    client_id: str
+    client_name: str
+    main_focus: str
+    budget: float
+    budget_flexibility: str
+    inventory_status: str  # "healthy_matches", "inventory_gap", "undecided_client"
+    inventory_gap_reason: Optional[str] = None
+    learned_preferences: List[dict] = Field(default_factory=list)
+    recommendations: List[RecommendationItem] = Field(default_factory=list)
+    excluded: List[ExcludedDealItem] = Field(default_factory=list)
