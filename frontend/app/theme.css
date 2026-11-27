@@ -54,7 +54,7 @@ textarea::placeholder { color: #67707b; font-style: italic; }
   background: #171a21;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
-.desk-header > div:first-child { min-height: 60px; }
+.desk-header > div:first-child { min-height: 72px; }
 .brand { display: flex; gap: 12px; align-items: center; letter-spacing: 0.04em; }
 .desk-main { padding-bottom: 12px; }
 

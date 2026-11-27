@@ -242,16 +242,16 @@ export default function Home() {
       {/* Top Header (Steam #171a21 Charcoal-Navy Bar + Integrated Navigation & Portfolio Drawer) */}
       <header className="desk-header shrink-0 bg-[#171a21] border-b border-[#2a475e] relative z-40">
         {/* Primary Steam Navbar Row */}
-        <div className="w-full px-4 md:pl-4 md:pr-6 py-2.5 flex flex-wrap items-center justify-between gap-4">
-          {/* Brand + 5-Bar Sidebar Toggle aligned inside the right wall of the w-72 sidebar */}
-          <div className="flex items-center justify-between gap-3 md:w-[272px] md:pr-3">
-            <div className="flex items-center gap-2.5">
+        <div className="w-full px-5 md:pl-5 md:pr-6 py-3 flex flex-wrap items-center justify-between gap-4">
+          {/* Brand + 3-Bar Sidebar Toggle aligned inside the right wall of the w-72 (288px) sidebar */}
+          <div className="flex items-center justify-between gap-3 md:w-[268px] md:pr-3">
+            <div className="flex items-center gap-3">
               <img
                 src="/str-search-lockup.svg"
                 alt="STR Search"
-                className="h-7 w-auto select-none"
+                className="h-[34px] w-auto select-none"
               />
-              <h1 className="text-base font-bold text-white uppercase tracking-wider brand">
+              <h1 className="text-[19px] font-bold text-white uppercase tracking-wider brand">
                 STR Search
               </h1>
             </div>
@@ -263,7 +263,7 @@ export default function Home() {
               title={showSidebar ? "Hide sidebar" : "Show sidebar"}
               className="p-1 text-ink hover:text-white transition-colors"
             >
-              <svg viewBox="0 0 20 20" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+              <svg viewBox="0 0 20 20" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                 <line x1="2.5" y1="4.5" x2="17.5" y2="4.5" />
                 <line x1="2.5" y1="10" x2="17.5" y2="10" />
                 <line x1="2.5" y1="15.5" x2="17.5" y2="15.5" />
@@ -271,7 +271,7 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Right Controls: Client Selector + Client Portfolio Toggle */}
+          {/* Right Controls: Original size Client Selector + Client Portfolio Toggle */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="h-8 flex items-center gap-2 bg-[#223648] px-1 rounded-[2px] border border-line">
               <label htmlFor="client-select" className="text-[11px] uppercase tracking-wider font-semibold text-secondary pl-1.5">
@@ -426,7 +426,7 @@ export default function Home() {
 
       {/* Workspace Shell: Left Sidebar + Main Content */}
       <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-        {/* Left Navigation Sidebar (slides smoothly and pushes main content) */}
+        {/* Left Navigation Sidebar (288px width, slides smoothly and pushes main content) */}
         <aside
           aria-label="Primary views"
           aria-hidden={!showSidebar}
@@ -436,25 +436,25 @@ export default function Home() {
               : "h-0 md:h-auto w-full md:w-0 border-0 opacity-0 pointer-events-none"
           }`}
         >
-          <div className="w-full md:w-72 px-4 py-2.5 md:py-5 flex md:flex-col gap-2 overflow-x-auto md:overflow-x-visible">
-          <span className="hidden md:block text-[10px] font-semibold uppercase tracking-wider text-secondary px-2.5 pb-1.5">
+          <div className="w-full md:w-72 px-5 py-3 md:py-6 flex md:flex-col gap-2.5 overflow-x-auto md:overflow-x-visible">
+          <span className="hidden md:block text-xs font-semibold uppercase tracking-wider text-secondary px-3 pb-2">
             Views
           </span>
 
           <button
             type="button"
             onClick={() => setActiveTab("shortlist")}
-            className={`px-3 py-2 rounded-[2px] flex items-center justify-between gap-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === "shortlist"
                 ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
                 : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
             }`}
           >
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className={`w-4 h-4 ${activeTab === "shortlist" ? "text-accent" : "text-secondary"}`} />
+            <span className="flex items-center gap-2.5">
+              <CheckCircle2 className={`w-5 h-5 ${activeTab === "shortlist" ? "text-accent" : "text-secondary"}`} />
               <span>Shortlist</span>
             </span>
-            <span className="font-mono text-[11px] text-accent">
+            <span className="font-mono text-[13px] text-accent">
               {recsData?.recommendations.length || 0}
             </span>
           </button>
@@ -462,17 +462,17 @@ export default function Home() {
           <button
             type="button"
             onClick={() => setActiveTab("markets")}
-            className={`px-3 py-2 rounded-[2px] flex items-center justify-between gap-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === "markets"
                 ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
                 : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
             }`}
           >
-            <span className="flex items-center gap-2">
-              <Compass className={`w-4 h-4 ${activeTab === "markets" ? "text-accent" : "text-secondary"}`} />
+            <span className="flex items-center gap-2.5">
+              <Compass className={`w-5 h-5 ${activeTab === "markets" ? "text-accent" : "text-secondary"}`} />
               <span>Explore market</span>
             </span>
-            <span className="font-mono text-[11px] text-accent">
+            <span className="font-mono text-[13px] text-accent">
               {marketGuidance?.guidance.length || 0}
             </span>
           </button>
@@ -480,17 +480,17 @@ export default function Home() {
           <button
             type="button"
             onClick={() => setActiveTab("exclusions")}
-            className={`px-3 py-2 rounded-[2px] flex items-center justify-between gap-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === "exclusions"
                 ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
                 : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
             }`}
           >
-            <span className="flex items-center gap-2">
-              <Filter className={`w-4 h-4 ${activeTab === "exclusions" ? "text-accent" : "text-secondary"}`} />
+            <span className="flex items-center gap-2.5">
+              <Filter className={`w-5 h-5 ${activeTab === "exclusions" ? "text-accent" : "text-secondary"}`} />
               <span>Exclusion</span>
             </span>
-            <span className="font-mono text-[11px] text-accent">
+            <span className="font-mono text-[13px] text-accent">
               {recsData?.excluded.length || 0}
             </span>
           </button>
@@ -498,17 +498,17 @@ export default function Home() {
           <button
             type="button"
             onClick={() => setActiveTab("liked")}
-            className={`px-3 py-2 rounded-[2px] flex items-center justify-between gap-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === "liked"
                 ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
                 : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
             }`}
           >
-            <span className="flex items-center gap-2">
-              <ThumbsUp className={`w-4 h-4 ${activeTab === "liked" ? "text-accent" : "text-secondary"}`} />
+            <span className="flex items-center gap-2.5">
+              <ThumbsUp className={`w-5 h-5 ${activeTab === "liked" ? "text-accent" : "text-secondary"}`} />
               <span>Liked</span>
             </span>
-            <span className="font-mono text-[11px] text-accent">
+            <span className="font-mono text-[13px] text-accent">
               {likedItems.length}
             </span>
           </button>
@@ -575,7 +575,7 @@ export default function Home() {
               </div>
             )}
 
-            <div className="fixed right-4 sm:right-8 top-[72px] z-30 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
+            <div className="fixed right-4 sm:right-8 top-[88px] z-30 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
               <span className="text-secondary mr-1">Viewing</span>
               <button
                 type="button"
