@@ -13,8 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "STR Search — Acquisitions Match Desk",
+  title: "STR Search",
   description: "Client deal recommendation and underwriting desk for STR Search reps",
+  icons: {
+    icon: "/str-search-lockup.svg",
+  },
+  other: {
+    "darkreader-lock": "",
+    "color-scheme": "dark",
+  },
 };
 
 export default function RootLayout({
@@ -28,7 +35,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body suppressHydrationWarning className="min-h-full flex flex-col bg-canvas text-ink">
+      <body suppressHydrationWarning className="min-h-full flex flex-col text-ink">
         {children}
       </body>
     </html>

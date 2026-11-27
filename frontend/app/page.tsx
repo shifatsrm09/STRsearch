@@ -50,6 +50,7 @@ export default function Home() {
   const [exclusionFilter, setExclusionFilter] = useState<string>("all");
   const [showAllRecs, setShowAllRecs] = useState<boolean>(false);
   const [shortlistView, setShortlistView] = useState<"reels" | "list">("reels");
+  const [showPortfolio, setShowPortfolio] = useState<boolean>(false);
 
   // Feedback Modal State
   const [feedbackDeal, setFeedbackDeal] = useState<RecommendationItem | null>(null);
@@ -210,40 +211,84 @@ export default function Home() {
   }) || [];
 
   return (
-    <div className="min-h-screen bg-canvas text-ink overflow-x-clip">
+    <div className="h-dvh overflow-hidden flex flex-col bg-transparent text-ink">
       {/* Toast Notification */}
       {toastMessage && (
-        <div role="status" className="fixed bottom-6 right-6 z-50 bg-panel text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-line animate-fade-in">
-          <MessageSquareQuote className="w-5 h-5 text-warning" />
+        <div role="status" className="fixed bottom-6 right-6 z-50 bg-[#171a21] text-white px-5 py-3 rounded-[2px] shadow-xl flex items-center gap-3 border border-line animate-fade-in">
+          <MessageSquareQuote className="w-5 h-5 text-accent" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Header */}
-      <header className="desk-header bg-panel border-b border-line sticky top-0 z-40">
-        <div className="max-w-[1440px] mx-auto px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Building2 className="w-6 h-6 text-accent" />
-              <h1 className="text-lg font-medium text-ink brand">
-                STR Search <span className="text-muted font-normal">/ Match desk</span>
-              </h1>
-            </div>
-            <p className="text-xs text-muted mt-0.5">
-              Property fit. Clear numbers. Better client conversations.
-            </p>
+      {/* Top Header (Steam #171a21 Charcoal-Navy Bar + Integrated Navigation & Portfolio Drawer) */}
+      <header className="desk-header shrink-0 bg-[#171a21] border-b border-[#2a475e] relative z-40">
+        {/* Primary Steam Navbar Row */}
+        <div className="max-w-[1440px] mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-4">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/str-search-lockup.svg"
+              alt="STR Search"
+              className="h-7 w-auto select-none"
+            />
+            <h1 className="text-base font-bold text-white uppercase tracking-wider brand">
+              STR Search
+            </h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-raised p-1 rounded-lg border border-line">
-              <label htmlFor="client-select" className="text-xs font-semibold text-secondary pl-2">
-                Client:
+          {/* Center Nav Tabs (Steam STORE / COMMUNITY style) */}
+          <nav aria-label="Primary views" className="desk-tabs flex items-center gap-6 text-xs font-semibold uppercase tracking-wider">
+            <button
+              type="button"
+              onClick={() => setActiveTab("shortlist")}
+              className={`py-2 flex items-center gap-1.5 border-b-2 transition-colors ${
+                activeTab === "shortlist"
+                  ? "border-steam-blue text-accent"
+                  : "border-transparent text-ink hover:text-white"
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Shortlist ({recsData?.recommendations.length || 0})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("markets")}
+              className={`py-2 flex items-center gap-1.5 border-b-2 transition-colors ${
+                activeTab === "markets"
+                  ? "border-steam-blue text-accent"
+                  : "border-transparent text-ink hover:text-white"
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              Explore markets ({marketGuidance?.guidance.length || 0})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("exclusions")}
+              className={`py-2 flex items-center gap-1.5 border-b-2 transition-colors ${
+                activeTab === "exclusions"
+                  ? "border-steam-blue text-accent"
+                  : "border-transparent text-ink hover:text-white"
+              }`}
+            >
+              <Filter className="w-3.5 h-3.5" />
+              Exclusions ({recsData?.excluded.length || 0})
+            </button>
+          </nav>
+
+          {/* Right Controls: Client Selector + Client Portfolio Toggle */}
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="h-8 flex items-center gap-2 bg-[#223648] px-1 rounded-[2px] border border-line">
+              <label htmlFor="client-select" className="text-[11px] uppercase tracking-wider font-semibold text-secondary pl-1.5">
+                Client
               </label>
               <select
                 id="client-select"
                 value={selectedClientId}
                 onChange={(e) => { setSelectedClientId(e.target.value); setShowAllRecs(false); }}
-                className="bg-panel text-sm font-semibold text-ink border border-line rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent"
+                className="h-6 bg-[#171a21] text-xs font-semibold text-white border border-line rounded-[2px] px-2 focus:outline-none focus:ring-1 focus:ring-steam-blue"
               >
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -253,125 +298,149 @@ export default function Home() {
               </select>
             </div>
 
-            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-panel border border-line text-positive rounded-lg text-xs font-medium">
-              <span className="w-2 h-2 rounded-full bg-positive "></span>
-              Client workspace
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowPortfolio((prev) => !prev)}
+              aria-expanded={showPortfolio}
+              className="h-8 bg-[#223648] hover:bg-raised border border-line rounded-[2px] text-white flex items-center gap-2 px-3 text-xs font-semibold transition-colors"
+            >
+              <span>Client Portfolio</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-300 ${
+                  showPortfolio ? "rotate-180" : ""
+                }`}
+              />
+            </button>
           </div>
         </div>
+
+        {/* Collapsible Client Portfolio Drawer inside Navbar */}
+        {clientDetail && showPortfolio && (
+          <div className="absolute left-0 right-0 top-full z-50 border-b border-[#2a475e] bg-[#16202d]/95 backdrop-blur-md shadow-2xl max-h-[75vh] overflow-y-auto">
+            <div className="max-w-[1440px] mx-auto px-6 py-5 space-y-4">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line pb-3">
+                    <div>
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <h2 className="text-2xl font-medium text-white">{clientDetail.name}</h2>
+                        <span className="px-2 py-0.5 rounded-[2px] text-xs font-semibold bg-raised text-accent border border-line">
+                          {clientDetail.main_focus.replaceAll("_", " ")}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-[2px] text-xs font-semibold border ${
+                            clientDetail.budget_flexibility === "flexible"
+                              ? "bg-[#171a21] text-warning border-line"
+                              : "bg-raised text-secondary border-line"
+                          }`}
+                        >
+                          {clientDetail.budget_flexibility === "flexible" ? "10% budget flexibility" : "Fixed budget"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-secondary mt-1">
+                        Onboarded {clientDetail.onboarded_at || "Recent"} • {clientDetail.min_bedrooms} Bedrooms Min •{" "}
+                        {(clientDetail.down_payment_pct * 100).toFixed(0)}% Down • Co-host:{" "}
+                        {(clientDetail.cohost_fee_pct * 100).toFixed(0)}%
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-6 text-right">
+                      <div>
+                        <div className="text-[11px] uppercase tracking-wider text-secondary font-medium">Cash budget</div>
+                        <div className="text-xl font-medium text-white money">
+                          ${clientDetail.budget.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                        </div>
+                      </div>
+                      {clientDetail.budget_flexibility === "flexible" && (
+                        <div>
+                          <div className="text-[11px] uppercase tracking-wider text-warning font-medium">With flexibility</div>
+                          <div className="text-xl font-medium text-white money">
+                            ${(clientDetail.budget * 1.1).toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Structured Constraints Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
+                      <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block mb-1">
+                        Target markets
+                      </span>
+                      <span className="text-ink font-medium">
+                        {clientDetail.market_preferences.length > 0
+                          ? clientDetail.market_preferences.join(", ")
+                          : "No specific market (Open to all)"}
+                      </span>
+                      {clientDetail.avoid_markets.length > 0 && (
+                        <div className="mt-1 text-negative">
+                          <span className="font-semibold">Avoids: </span>
+                          {clientDetail.avoid_markets.join(", ")}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
+                      <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block mb-1">
+                        Preferred settings
+                      </span>
+                      <div className="space-y-0.5 text-ink">
+                        {Object.entries(clientDetail.setting_rank)
+                          .sort(([, a], [, b]) => a - b)
+                          .map(([setting, rank]) => (
+                            <div key={setting} className="flex justify-between">
+                              <span className="capitalize">{setting.replaceAll("_", " ")}:</span>
+                              <span className="font-medium text-white">#{rank} Choice</span>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+
+                    <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
+                      <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block mb-1">
+                        Client notes
+                      </span>
+                      <p className="text-ink">
+                        &ldquo;{clientDetail.notes || "Standard profile completed."}&rdquo;
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Evidence-Linked Preferences Panel ("What we've learned") */}
+                  {recsData && recsData.learned_preferences.length > 0 && (
+                    <div className="evidence-panel border-t border-line pt-3 space-y-2.5">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-accent">
+                        <MessageSquareQuote className="w-4 h-4 text-accent" />
+                        What we’ve learned
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        {recsData.learned_preferences.map((lp, idx) => (
+                          <div key={idx} className="evidence-note text-ink space-y-1">
+                            <div className="flex items-center justify-between font-semibold text-white">
+                              <span className="capitalize">{lp.topic.replaceAll("_", " ")}</span>
+                              <span className="text-[11px] text-secondary">{lp.source}</span>
+                            </div>
+                            <p className="text-secondary">&ldquo;{lp.quote}&rdquo;</p>
+                            <p className="text-positive font-medium">→ {lp.effect}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+        )}
       </header>
 
       {/* Main Content Area */}
-      <main className="desk-main max-w-[1440px] mx-auto px-6 py-8 space-y-6">
+      <main
+        className={`desk-main flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-6 py-3 space-y-4 ${
+          activeTab === "shortlist" && shortlistView === "reels"
+            ? "overflow-hidden"
+            : "overflow-y-auto"
+        }`}
+      >
         {loading && <div role="status" className="loading-state">Loading client workspace…</div>}
-        <div hidden={loading} className="space-y-6">
-        {/* Client Dossier */}
-        {clientDetail && (
-          <div className="client-dossier bg-panel rounded-xl border border-line p-6 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line pb-3">
-              <div>
-                <div className="flex items-center gap-3">
-                  <h2 className="text-3xl font-medium text-ink">{clientDetail.name}</h2>
-                  <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-raised text-accent border border-line ">
-                    {clientDetail.main_focus.replaceAll("_", " ")}
-                  </span>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
-                      clientDetail.budget_flexibility === "flexible"
-                        ? "bg-panel text-warning border-line"
-                        : "bg-raised text-secondary border-line"
-                    }`}
-                  >
-                    {clientDetail.budget_flexibility === "flexible" ? "10% budget flexibility" : "Fixed budget"}
-                  </span>
-                </div>
-                <p className="text-xs text-muted mt-1">
-                  Onboarded {clientDetail.onboarded_at || "Recent"} • {clientDetail.min_bedrooms} Bedrooms Min •{" "}
-                  {(clientDetail.down_payment_pct * 100).toFixed(0)}% Down • Co-host:{" "}
-                  {(clientDetail.cohost_fee_pct * 100).toFixed(0)}%
-                </p>
-              </div>
-
-              <div className="flex items-center gap-4 text-right">
-                <div>
-                  <div className="text-xs text-muted font-medium">Cash budget</div>
-                  <div className="text-2xl font-medium text-ink money">${clientDetail.budget.toLocaleString("en-US", { maximumFractionDigits: 0 })}</div>
-                </div>
-                {clientDetail.budget_flexibility === "flexible" && (
-                  <div>
-                    <div className="text-xs text-warning font-medium">With flexibility</div>
-                    <div className="text-2xl font-medium text-ink money">
-                      ${(clientDetail.budget * 1.1).toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Structured Constraints Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="bg-canvas p-3 rounded-lg border border-line">
-                <span className="font-semibold text-secondary block mb-1">Target markets</span>
-                <span className="text-ink font-medium">
-                  {clientDetail.market_preferences.length > 0
-                    ? clientDetail.market_preferences.join(", ")
-                    : "No specific market (Open to all)"}
-                </span>
-                {clientDetail.avoid_markets.length > 0 && (
-                  <div className="mt-1 text-negative">
-                    <span className="font-semibold">Avoids: </span>
-                    {clientDetail.avoid_markets.join(", ")}
-                  </div>
-                )}
-              </div>
-
-              <div className="bg-canvas p-3 rounded-lg border border-line">
-                <span className="font-semibold text-secondary block mb-1">Preferred settings</span>
-                <div className="space-y-0.5 text-ink">
-                  {Object.entries(clientDetail.setting_rank)
-                    .sort(([, a], [, b]) => a - b)
-                    .map(([setting, rank]) => (
-                      <div key={setting} className="flex justify-between">
-                        <span className="capitalize">{setting.replaceAll("_", " ")}:</span>
-                        <span className="font-medium">#{rank} Choice</span>
-                      </div>
-                    ))}
-                </div>
-              </div>
-
-              <div className="bg-canvas p-3 rounded-lg border border-line">
-                <span className="font-semibold text-secondary block mb-1">Client notes</span>
-                <p className="text-secondary line-clamp-3">
-                  &ldquo;{clientDetail.notes || "Standard profile completed."}&rdquo;
-                </p>
-              </div>
-            </div>
-
-            {/* Evidence-Linked Preferences Panel ("What we've learned") */}
-            {recsData && recsData.learned_preferences.length > 0 && (
-              <div className="evidence-panel border-t border-line pt-4 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-medium text-warning ">
-                  <MessageSquareQuote className="w-4 h-4 text-warning" />
-                  What we’ve learned
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                  {recsData.learned_preferences.map((lp, idx) => (
-                    <div key={idx} className="evidence-note text-ink space-y-2">
-                      <div className="flex items-center justify-between font-semibold text-warning">
-                        <span className="capitalize">{lp.topic.replaceAll("_", " ")}</span>
-                        <span className="text-xs bg-panel text-warning px-1.5 py-0.5 rounded">
-                          {lp.source}
-                        </span>
-                      </div>
-                      <p className="text-secondary">&ldquo;{lp.quote}&rdquo;</p>
-                      <p className="text-positive font-medium text-xs">→ {lp.effect}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        <div hidden={loading} className="space-y-4">
 
         {/* Inventory Status Banner (Honest Inventory Gaps) */}
         {recsData && recsData.inventory_status !== "healthy_matches" && (
@@ -400,102 +469,53 @@ export default function Home() {
           </div>
         )}
 
-        {/* View Switcher Tabs */}
-        <div className="desk-tabs flex border-b border-line gap-6 text-sm font-medium">
-          <button
-            onClick={() => setActiveTab("shortlist")}
-            className={`pb-3 flex items-center gap-2 border-b-2 transition-colors ${
-              activeTab === "shortlist"
-                ? "border-accent text-accent"
-                : "border-transparent text-muted hover:text-ink"
-            }`}
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            Shortlist ({recsData?.recommendations.length || 0})
-          </button>
-
-          <button
-            onClick={() => setActiveTab("markets")}
-            className={`pb-3 flex items-center gap-2 border-b-2 transition-colors ${
-              activeTab === "markets"
-                ? "border-accent text-accent"
-                : "border-transparent text-muted hover:text-ink"
-            }`}
-          >
-            <Compass className="w-4 h-4" />
-            Explore markets ({marketGuidance?.guidance.length || 0})
-          </button>
-
-          <button
-            onClick={() => setActiveTab("exclusions")}
-            className={`pb-3 flex items-center gap-2 border-b-2 transition-colors ${
-              activeTab === "exclusions"
-                ? "border-accent text-accent"
-                : "border-transparent text-muted hover:text-ink"
-            }`}
-          >
-            <Filter className="w-4 h-4" />
-            Exclusions ({recsData?.excluded.length || 0})
-          </button>
-        </div>
-
         {/* TAB 1: SHORTLIST / RECOMMENDED DEALS */}
         {activeTab === "shortlist" && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-medium text-ink">Properties to consider</h3>
-                <p className="text-xs text-muted">
-                  Underwritten for {clientDetail?.name} using {(clientDetail?.down_payment_pct ?? 0.2) * 100}% down and{" "}
-                  {(clientDetail?.cohost_fee_pct ?? 0) * 100}% management fee.
-                </p>
-              </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-end gap-3">
+              {shortlistView === "list" && remainingDeals.length > 0 && (
+                <button
+                  onClick={() => setShowAllRecs(!showAllRecs)}
+                  className="text-xs font-semibold text-accent hover:text-white flex items-center gap-1"
+                >
+                  {showAllRecs ? (
+                    <>
+                      Show top three <ChevronUp className="w-4 h-4" />
+                    </>
+                  ) : (
+                    <>
+                      View all {recsData?.recommendations.length} eligible deals <ChevronDown className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              )}
 
-              <div className="flex items-center gap-3 self-start sm:self-auto">
-                {shortlistView === "list" && remainingDeals.length > 0 && (
-                  <button
-                    onClick={() => setShowAllRecs(!showAllRecs)}
-                    className="text-xs font-semibold text-accent hover:text-accent flex items-center gap-1"
-                  >
-                    {showAllRecs ? (
-                      <>
-                        Show top three <ChevronUp className="w-4 h-4" />
-                      </>
-                    ) : (
-                      <>
-                        View all {recsData?.recommendations.length} eligible deals <ChevronDown className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                )}
-
-                {/* Reels / List View Switcher */}
-                <div className="flex items-center bg-panel p-1 rounded-lg border border-line text-xs font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => setShortlistView("reels")}
-                    className={`px-2.5 py-1 rounded flex items-center gap-1.5 transition-colors ${
-                      shortlistView === "reels"
-                        ? "bg-raised text-ink border border-line-strong"
-                        : "text-muted hover:text-ink border border-transparent"
-                    }`}
-                  >
-                    <Smartphone className="w-3.5 h-3.5" />
-                    Reels
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShortlistView("list")}
-                    className={`px-2.5 py-1 rounded flex items-center gap-1.5 transition-colors ${
-                      shortlistView === "list"
-                        ? "bg-raised text-ink border border-line-strong"
-                        : "text-muted hover:text-ink border border-transparent"
-                    }`}
-                  >
-                    <LayoutList className="w-3.5 h-3.5" />
-                    List
-                  </button>
-                </div>
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
+                <span className="text-secondary mr-1">Viewing</span>
+                <button
+                  type="button"
+                  onClick={() => setShortlistView("reels")}
+                  className={`px-2.5 py-1 rounded-[2px] flex items-center gap-1.5 transition-colors ${
+                    shortlistView === "reels"
+                      ? "bg-steam-blue text-white"
+                      : "bg-[#223648] text-ink hover:bg-raised"
+                  }`}
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                  Reels
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShortlistView("list")}
+                  className={`px-2.5 py-1 rounded-[2px] flex items-center gap-1.5 transition-colors ${
+                    shortlistView === "list"
+                      ? "bg-steam-blue text-white"
+                      : "bg-[#223648] text-ink hover:bg-raised"
+                  }`}
+                >
+                  <LayoutList className="w-3.5 h-3.5" />
+                  List
+                </button>
               </div>
             </div>
 

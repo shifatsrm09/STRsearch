@@ -84,14 +84,22 @@ export function ShortlistReels({
   }, [rec?.deal_id]);
 
   const goToIndex = useCallback(
-    (nextIdx: number) => {
-      if (nextIdx < 0 || nextIdx >= recommendations.length || submitting || !rec) return;
+    (nextIdx: number, instant = false) => {
+      if (nextIdx < 0 || nextIdx >= recommendations.length || !rec) return;
       if (nextIdx === activeIndex) return;
 
       const nextDeal = recommendations[nextIdx];
+
+      if (instant) {
+        setExitingCard(null);
+        setEnterFrom(null);
+        setActiveDealId(nextDeal.deal_id);
+        return;
+      }
+
+      if (submitting) return;
       const isNext = nextIdx > activeIndex;
 
-      setSubmitting(true);
       setExitingCard({
         deal: rec,
         exitType: isNext ? "scroll-up" : "scroll-down",
@@ -111,7 +119,6 @@ export function ShortlistReels({
 
       setTimeout(() => {
         setExitingCard(null);
-        setSubmitting(false);
       }, 650);
     },
     [recommendations, submitting, rec, activeIndex]
@@ -329,10 +336,10 @@ export function ShortlistReels({
           {/* Top Overlays */}
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
             <div className="flex items-center gap-1.5">
-              <span className="px-2.5 py-1 rounded-md bg-canvas/85 backdrop-blur-sm border border-line text-xs font-mono font-semibold text-ink">
+              <span className="px-2 py-0.5 rounded-[2px] bg-[#171a21]/90 border border-line text-xs font-mono font-semibold text-accent">
                 #{cardRec.rank} · {cardRec.deal_id}
               </span>
-              <span className="px-2 py-1 rounded-md bg-canvas/85 backdrop-blur-sm border border-line text-[11px] font-medium text-secondary">
+              <span className="px-2 py-0.5 rounded-[2px] bg-[#171a21]/90 border border-line text-[11px] font-medium text-ink">
                 {cardRec.market_name}, {cardRec.state}
               </span>
             </div>
@@ -340,48 +347,48 @@ export function ShortlistReels({
             <div className="flex items-center gap-1.5">
               {cardReaction && (
                 <span
-                  className={`px-2 py-1 rounded-md bg-canvas/90 border text-[11px] font-mono font-semibold ${
+                  className={`px-2 py-0.5 rounded-[2px] bg-[#171a21]/95 border text-[11px] font-mono font-semibold ${
                     cardReaction === "up"
-                      ? "border-emerald-400/60 text-emerald-400"
-                      : "border-red-400/60 text-red-400"
+                      ? "border-steam-blue text-accent"
+                      : "border-negative text-negative"
                   }`}
                 >
-                  {cardReaction === "up" ? "Liked" : "Disliked"}
+                  {cardReaction === "up" ? "Recommended" : "Passed"}
                 </span>
               )}
               {cardRec.turnkey && (
-                <span className="px-2 py-1 rounded-md bg-canvas/85 backdrop-blur-sm border border-line text-[11px] font-medium text-positive">
+                <span className="px-2 py-0.5 rounded-[2px] bg-[#171a21]/90 border border-steam-green text-[11px] font-medium text-positive">
                   Turnkey
                 </span>
               )}
-              <span className="px-2.5 py-1 rounded-md bg-canvas/90 backdrop-blur-sm border border-line-strong text-xs font-mono font-bold text-ink">
+              <span className="px-2 py-0.5 rounded-[2px] bg-[#1a9fff]/20 border border-steam-blue/60 text-xs font-mono font-bold text-white">
                 {cardRec.fit_score}
               </span>
             </div>
           </div>
 
           {/* Bottom Address & Specs Gradient Overlay */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/80 to-transparent px-4 pt-8 pb-3 pointer-events-none">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#16202d] via-[#16202d]/85 to-transparent px-4 pt-8 pb-3 pointer-events-none">
             <div className="flex items-end justify-between gap-2">
               <div>
-                <h4 className="text-base font-semibold text-ink leading-snug">
+                <h4 className="text-base font-medium text-white leading-snug">
                   {cardRec.address || `${cardRec.city} Property`}
                 </h4>
                 <div className="flex items-center gap-3 text-xs text-secondary mt-0.5">
                   <span className="flex items-center gap-1">
-                    <Bed className="w-3.5 h-3.5" /> {cardRec.bedrooms ?? "—"} bd
+                    <Bed className="w-3.5 h-3.5 text-accent" /> {cardRec.bedrooms ?? "—"} bd
                   </span>
                   <span className="flex items-center gap-1">
-                    <Bath className="w-3.5 h-3.5" /> {cardRec.baths ?? "—"} ba
+                    <Bath className="w-3.5 h-3.5 text-accent" /> {cardRec.baths ?? "—"} ba
                   </span>
                   {cardRec.lot_acres && <span>{cardRec.lot_acres} ac</span>}
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-[10px] uppercase tracking-wider text-muted block">
+                <span className="text-[10px] uppercase tracking-wider text-secondary block">
                   Ask Price
                 </span>
-                <span className="font-mono text-sm font-semibold text-ink">
+                <span className="font-mono text-sm font-semibold text-white">
                   ${cardRec.purchase_price.toLocaleString()}
                 </span>
               </div>
@@ -392,23 +399,23 @@ export function ShortlistReels({
         {/* Scrollable Content Inside Vertical Card */}
         <div
           ref={isScrollable ? bodyScrollRef : undefined}
-          className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3.5 text-xs"
+          className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3.5 text-xs bg-panel"
         >
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="bg-canvas border border-line rounded-lg p-2.5">
-              <span className="text-muted block text-[11px]">Cash Needed</span>
-              <span className="font-mono text-base font-semibold text-ink mt-0.5 block">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+              <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Needed</span>
+              <span className="font-mono text-base font-semibold text-white mt-0.5 block">
                 ${cardRec.financials.cash_needed.toLocaleString()}
               </span>
             </div>
-            <div className="bg-canvas border border-line rounded-lg p-2.5">
-              <span className="text-muted block text-[11px]">Cash Flow (Mid)</span>
-              <span className="font-mono text-base font-semibold text-positive mt-0.5 block">
+            <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+              <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Flow (Mid)</span>
+              <span className="font-mono text-base font-semibold text-accent mt-0.5 block">
                 ${cardRec.financials.cash_flow.mid.toLocaleString()}/yr
               </span>
             </div>
-            <div className="bg-canvas border border-line rounded-lg p-2.5">
-              <span className="text-muted block text-[11px]">CoC (Low / Mid / High)</span>
+            <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+              <span className="text-secondary uppercase tracking-wider block text-[10px]">CoC (Low / Mid / High)</span>
               <span className="font-mono text-xs font-semibold text-ink mt-1 block">
                 {(cardRec.financials.coc.low * 100).toFixed(1)}% /{" "}
                 <span className="text-positive">
@@ -417,8 +424,8 @@ export function ShortlistReels({
                 / {(cardRec.financials.coc.high * 100).toFixed(1)}%
               </span>
             </div>
-            <div className="bg-canvas border border-line rounded-lg p-2.5">
-              <span className="text-muted block text-[11px]">Yr 1 Tax Shield</span>
+            <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+              <span className="text-secondary uppercase tracking-wider block text-[10px]">Yr 1 Tax Shield</span>
               <span className="font-mono text-xs font-semibold text-ink mt-1 block">
                 ${cardRec.financials.est_year1_tax_savings.toLocaleString()} (
                 {(cardRec.financials.tax_roi * 100).toFixed(1)}%)
@@ -427,48 +434,48 @@ export function ShortlistReels({
           </div>
 
           {cardRec.plan_metadata?.has_alternate_plan && (
-            <div className="bg-raised border border-line-strong rounded-lg p-3 flex items-start gap-2.5">
+            <div className="bg-raised border border-line-strong rounded-[2px] p-3 flex items-start gap-2.5">
               <Layers className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <span className="font-semibold text-ink block">
+                <span className="font-semibold text-white block">
                   Plan Option: {cardRec.plan_metadata.plan_type}
                 </span>
-                <p className="text-secondary leading-relaxed">
+                <p className="text-ink leading-relaxed">
                   {cardRec.plan_metadata.plan_comparison_note}
                 </p>
               </div>
             </div>
           )}
 
-          <div className="border-l-2 border-positive pl-3 py-0.5 space-y-1">
-            <span className="font-semibold text-secondary block">Why this fits</span>
+          <div className="border-l-2 border-steam-blue pl-3 py-0.5 space-y-1">
+            <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block">Why this fits</span>
             <p className="text-ink leading-relaxed">{cardRec.why_this_deal}</p>
           </div>
 
           <div className="border-l-2 border-negative/70 pl-3 py-0.5 space-y-1">
-            <span className="font-semibold text-secondary block">Known compromise</span>
+            <span className="font-semibold text-negative uppercase tracking-wider text-[10px] block">Known compromise</span>
             <p className="text-ink leading-relaxed">{cardRec.compromise}</p>
           </div>
 
           {cardRec.next_step && (
-            <div className="bg-canvas border border-line rounded-lg p-2.5 space-y-0.5">
-              <span className="font-semibold text-muted block text-[11px]">
+            <div className="bg-[#111923] border border-line rounded-[2px] p-2.5 space-y-0.5">
+              <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
                 Recommended next step
               </span>
-              <p className="text-secondary">{cardRec.next_step}</p>
+              <p className="text-ink">{cardRec.next_step}</p>
             </div>
           )}
 
           {cardRec.highlights.length > 0 && (
             <div className="space-y-1.5 pt-1">
-              <span className="font-semibold text-muted block text-[11px]">
+              <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
                 Property highlights
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {cardRec.highlights.map((h, i) => (
                   <span
                     key={i}
-                    className="bg-canvas px-2 py-1 rounded text-[11px] text-secondary border border-line"
+                    className="bg-raised px-2 py-0.5 rounded-[2px] text-[11px] text-accent border border-line"
                   >
                     {h}
                   </span>
@@ -478,19 +485,19 @@ export function ShortlistReels({
           )}
 
           {cardRec.analyst_notes && (
-            <p className="text-[11px] text-muted italic pt-1">
+            <p className="text-[11px] text-secondary italic pt-1">
               Analyst note: {cardRec.analyst_notes}
             </p>
           )}
         </div>
 
         {/* Sticky Bottom Reels Action Bar */}
-        <div className="shrink-0 border-t border-line bg-canvas/95 px-4 py-3 flex items-center justify-between gap-2">
+        <div className="shrink-0 border-t border-line bg-[#171a21] px-4 py-3 flex items-center justify-between gap-2">
           <button
             type="button"
             disabled={submitting}
             onClick={() => triggerReactionAndAdvance(cardRec, "down", -40)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-raised hover:bg-red-500/15 border border-line hover:border-red-400/60 text-red-400 text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] bg-[#2a475e]/40 hover:bg-negative/20 border border-line hover:border-negative text-negative text-xs font-medium transition-colors"
             title="Dislike (or swipe left)"
           >
             <ThumbsDown className="w-3.5 h-3.5" />
@@ -500,10 +507,10 @@ export function ShortlistReels({
           <button
             type="button"
             onClick={() => onOpenFeedbackModal(cardRec, "up")}
-            className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-muted hover:text-ink text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] text-secondary hover:text-white text-[11px] font-medium transition-colors"
             title="Add detailed comment"
           >
-            <MessageSquarePlus className="w-3.5 h-3.5" />
+            <MessageSquarePlus className="w-3.5 h-3.5 text-accent" />
             <span>Add note</span>
           </button>
 
@@ -511,7 +518,7 @@ export function ShortlistReels({
             type="button"
             disabled={submitting}
             onClick={() => triggerReactionAndAdvance(cardRec, "up", 40)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-raised hover:bg-emerald-500/15 border border-line hover:border-emerald-400/60 text-emerald-400 text-xs font-semibold transition-colors"
+            className="steam-btn-green flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold transition-colors"
             title="Like (or swipe right)"
           >
             <ThumbsUp className="w-3.5 h-3.5" />
@@ -523,40 +530,34 @@ export function ShortlistReels({
   };
 
   return (
-    <div className="flex flex-col items-center gap-3 w-full">
-      {/* Top Controls Bar (Swipe guide, Prev/Next, and Scroll Counter) */}
-      <div className="w-full max-w-[440px] flex items-center justify-between gap-2 bg-panel border border-line rounded-none px-3 py-2">
-        <span className="text-[11px] text-muted">
-          ← Dislike · Swipe · Like →
-        </span>
+    <div className="flex flex-col items-center w-full">
+      {/* Minimal Vertical Up / Counter / Down Controls on the very right */}
+      <div className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-7">
+        <button
+          type="button"
+          disabled={activeIndex === 0}
+          onClick={() => goToIndex(activeIndex - 1, true)}
+          className="p-1 text-ink hover:text-accent disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+          title="Previous deal (↑)"
+          aria-label="Previous deal"
+        >
+          <ChevronUp className="w-6 h-6" />
+        </button>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            disabled={activeIndex === 0 || submitting}
-            onClick={() => goToIndex(activeIndex - 1)}
-            className="p-1.5 rounded-lg bg-canvas border border-line hover:border-line-strong text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            title="Previous deal (↑)"
-            aria-label="Previous deal"
-          >
-            <ChevronUp className="w-4 h-4" />
-          </button>
-
-          <div className="px-2.5 py-1 rounded-md bg-canvas border border-line font-mono text-xs text-secondary">
-            {activeIndex + 1} / {recommendations.length}
-          </div>
-
-          <button
-            type="button"
-            disabled={activeIndex >= recommendations.length - 1 || submitting}
-            onClick={() => goToIndex(activeIndex + 1)}
-            className="p-1.5 rounded-lg bg-canvas border border-line hover:border-line-strong text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            title="Next deal (↓)"
-            aria-label="Next deal"
-          >
-            <ChevronDown className="w-4 h-4" />
-          </button>
+        <div className="font-mono text-xs text-accent text-center select-none">
+          {activeIndex + 1}/{recommendations.length}
         </div>
+
+        <button
+          type="button"
+          disabled={activeIndex >= recommendations.length - 1}
+          onClick={() => goToIndex(activeIndex + 1, true)}
+          className="p-1 text-ink hover:text-accent disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+          title="Next deal (↓)"
+          aria-label="Next deal"
+        >
+          <ChevronDown className="w-6 h-6" />
+        </button>
       </div>
 
       {/* Main Reels Stage — clipPath clips vertical scroll cleanly while allowing horizontal swipes all the way left/right */}
@@ -569,25 +570,25 @@ export function ShortlistReels({
                 ? "inset(0px -100vw 0px -100vw)"
                 : "inset(-140px -100vw 0px -100vw)",
           }}
-          className="w-full max-w-[440px] h-[74vh] min-h-[600px] max-h-[820px] relative"
+          className="w-full max-w-[440px] h-[calc(100dvh-135px)] min-h-[440px] max-h-[820px] relative"
         >
           {/* Left Side Big Minimal-Visibility Dislike Icon (placed far left of reel) */}
           {swipeDirection === "dislike" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none absolute -left-40 md:-left-56 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-full border border-red-400/40 bg-panel/60 p-5 transition-opacity duration-150"
+              className="pointer-events-none absolute -left-40 md:-left-56 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-[3px] border border-negative/50 bg-[#171a21]/80 p-5 transition-opacity duration-150"
             >
-              <ThumbsDown className="w-16 h-16 text-red-400 stroke-[1.5]" />
+              <ThumbsDown className="w-16 h-16 text-negative stroke-[1.75]" />
             </div>
           )}
 
-          {/* Right Side Big Minimal-Visibility Like Icon (placed far right of reel) */}
+          {/* Right Side Big Minimal-Visibility Like Icon (placed far right of reel, Steam Recommended blue) */}
           {swipeDirection === "like" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none absolute -right-40 md:-right-56 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-full border border-emerald-400/40 bg-panel/60 p-5 transition-opacity duration-150"
+              className="pointer-events-none absolute -right-40 md:-right-56 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-[3px] border border-steam-blue/60 bg-[#1a4c6e]/70 p-5 transition-opacity duration-150"
             >
-              <ThumbsUp className="w-16 h-16 text-emerald-400 stroke-[1.5]" />
+              <ThumbsUp className="w-16 h-16 text-accent stroke-[1.75]" />
             </div>
           )}
 
@@ -595,17 +596,17 @@ export function ShortlistReels({
           {swipeDirection === "dislike" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none sm:hidden absolute left-2 top-1/2 -translate-y-1/2 z-30 rounded-full border border-red-400/40 bg-canvas/70 p-3.5 transition-opacity duration-150"
+              className="pointer-events-none sm:hidden absolute left-2 top-1/2 -translate-y-1/2 z-30 rounded-[3px] border border-negative/50 bg-[#171a21]/85 p-3.5 transition-opacity duration-150"
             >
-              <ThumbsDown className="w-10 h-10 text-red-400 stroke-[1.5]" />
+              <ThumbsDown className="w-10 h-10 text-negative stroke-[1.75]" />
             </div>
           )}
           {swipeDirection === "like" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none sm:hidden absolute right-2 top-1/2 -translate-y-1/2 z-30 rounded-full border border-emerald-400/40 bg-canvas/70 p-3.5 transition-opacity duration-150"
+              className="pointer-events-none sm:hidden absolute right-2 top-1/2 -translate-y-1/2 z-30 rounded-[3px] border border-steam-blue/60 bg-[#1a4c6e]/75 p-3.5 transition-opacity duration-150"
             >
-              <ThumbsUp className="w-10 h-10 text-emerald-400 stroke-[1.5]" />
+              <ThumbsUp className="w-10 h-10 text-accent stroke-[1.75]" />
             </div>
           )}
 

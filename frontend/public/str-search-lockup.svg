@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
+  <defs>
+    <style>
+      .cls-1{fill:#2f5bd8}
+      .cls-2{fill:none;stroke:#ffffff;stroke-width:18;stroke-linecap:round;stroke-linejoin:round}
+      .cls-3{fill:none;stroke:#ffffff;stroke-width:24;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <title>str-search-lockup.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M60 0 L196 0 C229.137 0 256 26.863 256 60 L256 196 C256 229.137 229.137 256 196 256 L60 256 C26.863 256 0 229.137 0 196 L0 60 C0 26.863 26.863 0 60 0 Z" class="cls-1"/>
+    <g>
+      <path d="M60 168 L60 104 L108 60 L156 104 L156 168 Z" class="cls-2"/>
+      <path d="M156 168 L200 212" class="cls-3"/>
+    </g>
+  </g>
+</svg>
