@@ -581,7 +581,7 @@ export default function Home() {
                 onClick={() => setShortlistView("reels")}
                 className={`px-2.5 py-1 rounded-[2px] flex items-center gap-1.5 transition-colors ${
                   shortlistView === "reels"
-                    ? "bg-steam-blue text-white"
+                    ? "bg-[#2f5bd8] text-white"
                     : "bg-[#223648] text-ink hover:bg-raised"
                 }`}
               >
@@ -593,7 +593,7 @@ export default function Home() {
                 onClick={() => setShortlistView("list")}
                 className={`px-2.5 py-1 rounded-[2px] flex items-center gap-1.5 transition-colors ${
                   shortlistView === "list"
-                    ? "bg-steam-blue text-white"
+                    ? "bg-[#2f5bd8] text-white"
                     : "bg-[#223648] text-ink hover:bg-raised"
                 }`}
               >
