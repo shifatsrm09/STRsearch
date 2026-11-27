@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useCallback } from "react";
+import React, { useRef, useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { RecommendationItem } from "../lib/types";
 import { PropertyVectorArt } from "./PropertyVectorArt";
 import {
@@ -36,6 +36,7 @@ export function ShortlistReels({
   const [submitting, setSubmitting] = useState(false);
   const [sessionReactions, setSessionReactions] = useState<Record<string, "up" | "down">>({});
   const [expandedDealId, setExpandedDealId] = useState<string | null>(null);
+  const [hasOverflow, setHasOverflow] = useState<boolean>(false);
 
   // Track exiting card (either angled sideways swipe or vertical reel scroll) and incoming entry offset
   const [exitingCard, setExitingCard] = useState<{
@@ -98,6 +99,46 @@ export function ShortlistReels({
       bodyScrollRef.current.scrollTop = 0;
     }
   }, [rec?.deal_id]);
+
+  // Show every block that fits with at least a 15px gap above "View more";
+  // hide only blocks that would cross into that 15px buffer until expanded.
+  useLayoutEffect(() => {
+    const el = bodyScrollRef.current;
+    if (!el || !rec) return;
+
+    const isExpanded = expandedDealId === rec.deal_id;
+    const blocks = Array.from(el.querySelectorAll<HTMLElement>("[data-reel-block]"));
+
+    const measure = () => {
+      // Reset visibility to measure true heights
+      for (const b of blocks) {
+        b.style.display = "";
+      }
+
+      if (isExpanded) {
+        setHasOverflow(true);
+        return;
+      }
+
+      const maxBottom = el.clientHeight - 15; // strict >= 15px clearance above View more
+      let anyHidden = false;
+
+      for (const b of blocks) {
+        const bottom = b.offsetTop + b.offsetHeight;
+        if (anyHidden || bottom > maxBottom) {
+          b.style.display = "none";
+          anyHidden = true;
+        }
+      }
+
+      setHasOverflow(anyHidden);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [rec?.deal_id, expandedDealId, rec]);
 
   const goToIndex = useCallback(
     (nextIdx: number, instant = false) => {
@@ -414,20 +455,21 @@ export function ShortlistReels({
           </div>
         </div>
 
-        {/* Card Body: non-scrollable summary by default; expands & becomes scrollable when View more is clicked */}
+        {/* Card Body: shows full content naturally; if it overflows, shows as much as fits + View more button */}
         {(() => {
           const isExpanded = isScrollable && expandedDealId === cardRec.deal_id;
+
           return (
-            <div
-              ref={isScrollable ? bodyScrollRef : undefined}
-              className={`flex-1 p-4 text-xs bg-panel ${
-                isExpanded
-                  ? "overflow-y-auto overscroll-contain space-y-3.5"
-                  : "overflow-hidden flex flex-col justify-between gap-2.5"
-              }`}
-            >
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
+            <div className="flex-1 min-h-0 relative flex flex-col bg-panel">
+              <div
+                ref={isScrollable ? bodyScrollRef : undefined}
+                className={`flex-1 min-h-0 p-4 space-y-3 text-xs ${
+                  isExpanded
+                    ? "overflow-y-auto overscroll-contain"
+                    : "overflow-hidden"
+                }`}
+              >
+                <div data-reel-block className="grid grid-cols-2 gap-2">
                   <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
                     <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Needed</span>
                     <span className="font-mono text-base font-semibold text-white mt-0.5 block">
@@ -457,112 +499,110 @@ export function ShortlistReels({
                       {(cardRec.financials.tax_roi * 100).toFixed(1)}%)
                     </span>
                   </div>
+                </div>
 
-                  {isExpanded && (
-                    <>
-                      <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                        <span className="text-secondary uppercase tracking-wider block text-[10px]">Annual Debt Svc</span>
-                        <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                          ${cardRec.financials.debt_service.toLocaleString()}/yr
-                        </span>
-                      </div>
-                      <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                        <span className="text-secondary uppercase tracking-wider block text-[10px]">Setup (+10% buf)</span>
-                        <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                          ${cardRec.financials.setup_with_buffer.toLocaleString()}
-                        </span>
-                      </div>
-                    </>
-                  )}
+                <div data-reel-block className="grid grid-cols-2 gap-2">
+                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                    <span className="text-secondary uppercase tracking-wider block text-[10px]">Annual Debt Svc</span>
+                    <span className="font-mono text-xs font-semibold text-ink mt-1 block">
+                      ${cardRec.financials.debt_service.toLocaleString()}/yr
+                    </span>
+                  </div>
+                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                    <span className="text-secondary uppercase tracking-wider block text-[10px]">Setup (+10% buf)</span>
+                    <span className="font-mono text-xs font-semibold text-ink mt-1 block">
+                      ${cardRec.financials.setup_with_buffer.toLocaleString()}
+                    </span>
+                  </div>
                 </div>
 
                 {cardRec.plan_metadata?.has_alternate_plan && (
-                  <div className="bg-raised border border-line-strong rounded-[2px] p-2.5 flex items-start gap-2">
+                  <div data-reel-block className="bg-raised border border-line-strong rounded-[2px] p-2.5 flex items-start gap-2">
                     <Layers className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />
                     <div className="min-w-0">
                       <span className="font-semibold text-white block">
                         Plan Option: {cardRec.plan_metadata.plan_type}
                       </span>
-                      <p className={`text-ink leading-snug ${isExpanded ? "" : "line-clamp-2"}`}>
+                      <p className="text-ink leading-snug">
                         {cardRec.plan_metadata.plan_comparison_note}
                       </p>
                     </div>
                   </div>
                 )}
 
-                <div className="border-l-2 border-steam-blue pl-3 py-0.5 space-y-1">
+                <div data-reel-block className="border-l-2 border-steam-blue pl-3 py-0.5 space-y-1">
                   <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block">
                     Why this fits
                   </span>
-                  <p className={`text-ink leading-relaxed ${isExpanded ? "" : "line-clamp-3"}`}>
-                    {cardRec.why_this_deal}
-                  </p>
+                  <p className="text-ink leading-relaxed">{cardRec.why_this_deal}</p>
                 </div>
 
-                {isExpanded && (
-                  <>
-                    <div className="border-l-2 border-negative/70 pl-3 py-0.5 space-y-1">
-                      <span className="font-semibold text-negative uppercase tracking-wider text-[10px] block">
-                        Known compromise
-                      </span>
-                      <p className="text-ink leading-relaxed">{cardRec.compromise}</p>
+                <div data-reel-block className="border-l-2 border-negative/70 pl-3 py-0.5 space-y-1">
+                  <span className="font-semibold text-negative uppercase tracking-wider text-[10px] block">
+                    Known compromise
+                  </span>
+                  <p className="text-ink leading-relaxed">{cardRec.compromise}</p>
+                </div>
+
+                {cardRec.next_step && (
+                  <div data-reel-block className="bg-[#111923] border border-line rounded-[2px] p-2.5 space-y-0.5">
+                    <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
+                      Recommended next step
+                    </span>
+                    <p className="text-ink">{cardRec.next_step}</p>
+                  </div>
+                )}
+
+                {cardRec.highlights.length > 0 && (
+                  <div data-reel-block className="space-y-1.5 pt-1">
+                    <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
+                      Property highlights
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {cardRec.highlights.map((h, i) => (
+                        <span
+                          key={i}
+                          className="bg-raised px-2 py-0.5 rounded-[2px] text-[11px] text-accent border border-line"
+                        >
+                          {h}
+                        </span>
+                      ))}
                     </div>
+                  </div>
+                )}
 
-                    {cardRec.next_step && (
-                      <div className="bg-[#111923] border border-line rounded-[2px] p-2.5 space-y-0.5">
-                        <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
-                          Recommended next step
-                        </span>
-                        <p className="text-ink">{cardRec.next_step}</p>
-                      </div>
-                    )}
+                {cardRec.analyst_notes && (
+                  <p data-reel-block className="text-[11px] text-secondary italic pt-1">
+                    Analyst note: {cardRec.analyst_notes}
+                  </p>
+                )}
 
-                    {cardRec.highlights.length > 0 && (
-                      <div className="space-y-1.5 pt-1">
-                        <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
-                          Property highlights
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {cardRec.highlights.map((h, i) => (
-                            <span
-                              key={i}
-                              className="bg-raised px-2 py-0.5 rounded-[2px] text-[11px] text-accent border border-line"
-                            >
-                              {h}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {cardRec.analyst_notes && (
-                      <p className="text-[11px] text-secondary italic pt-1">
-                        Analyst note: {cardRec.analyst_notes}
-                      </p>
-                    )}
-                  </>
+                {isExpanded && (
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedDealId(null)}
+                      className="w-full py-1.5 px-3 rounded-[2px] bg-[#223648] hover:bg-raised border border-line hover:border-accent text-accent text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      Show less
+                    </button>
+                  </div>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setExpandedDealId(isExpanded ? null : cardRec.deal_id)
-                }
-                className="w-full py-2 px-3 rounded-[2px] bg-[#223648] hover:bg-raised border border-line hover:border-accent text-accent text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors shrink-0"
-              >
-                {isExpanded ? (
-                  <>
-                    <ChevronUp className="w-3.5 h-3.5" />
-                    Show less
-                  </>
-                ) : (
-                  <>
+              {isScrollable && hasOverflow && !isExpanded && (
+                <div className="shrink-0 px-4 pb-2.5 pt-1 bg-panel">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedDealId(cardRec.deal_id)}
+                    className="w-full py-1.5 px-3 rounded-[2px] bg-[#223648] hover:bg-raised border border-line hover:border-accent text-accent text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                  >
                     <ChevronDown className="w-3.5 h-3.5" />
                     View more
-                  </>
-                )}
-              </button>
+                  </button>
+                </div>
+              )}
             </div>
           );
         })()}
@@ -711,7 +751,7 @@ export function ShortlistReels({
                 : "transform 850ms cubic-bezier(0.22, 1, 0.36, 1)",
               touchAction: "pan-y",
             }}
-            className={`relative z-10 h-full w-full rounded-none border border-line-strong bg-panel flex flex-col overflow-hidden shadow-2xl select-none ${
+            className={`relative z-10 h-full w-full rounded-none border border-black/25 bg-panel flex flex-col overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.45)] select-none ${
               isSwiping ? "cursor-grabbing" : "cursor-grab"
             }`}
           >
@@ -746,7 +786,7 @@ export function ShortlistReels({
                     ? "transform 620ms cubic-bezier(0.22, 1, 0.36, 1)"
                     : "transform 1100ms cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 1100ms ease-out",
               }}
-              className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-none border border-line-strong bg-panel flex flex-col overflow-hidden shadow-2xl"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-none border border-black/25 bg-panel flex flex-col overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
             >
               {renderCardInner(exitingCard.deal, false)}
             </article>

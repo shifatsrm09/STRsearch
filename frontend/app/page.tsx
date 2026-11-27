@@ -51,6 +51,7 @@ export default function Home() {
   const [showAllRecs, setShowAllRecs] = useState<boolean>(false);
   const [shortlistView, setShortlistView] = useState<"reels" | "list">("reels");
   const [showPortfolio, setShowPortfolio] = useState<boolean>(false);
+  const [showLiked, setShowLiked] = useState<boolean>(false);
 
   // Feedback Modal State
   const [feedbackDeal, setFeedbackDeal] = useState<RecommendationItem | null>(null);
@@ -201,6 +202,24 @@ export default function Home() {
   const primeDeals = recsData?.recommendations.slice(0, 3) || [];
   const remainingDeals = recsData?.recommendations.slice(3) || [];
 
+  // Compute latest liked deals chronologically from client's feedback history
+  const likedItems = (() => {
+    if (!clientDetail?.feedback_history) return [];
+    const latestByDeal = new Map<string, (typeof clientDetail.feedback_history)[number]>();
+    for (const fb of clientDetail.feedback_history) {
+      latestByDeal.set(fb.deal_id, fb);
+    }
+    const recsMap = new Map((recsData?.recommendations || []).map((r) => [r.deal_id, r]));
+    const excMap = new Map((recsData?.excluded || []).map((e) => [e.deal_id, e]));
+    return Array.from(latestByDeal.values())
+      .filter((fb) => fb.reaction === "up")
+      .map((fb) => ({
+        feedback: fb,
+        rec: recsMap.get(fb.deal_id) || null,
+        excluded: excMap.get(fb.deal_id) || null,
+      }));
+  })();
+
   const filteredExclusions = recsData?.excluded.filter((ex) => {
     if (exclusionFilter === "all") return true;
     if (exclusionFilter === "budget") return ex.rule_broken === "budget_exceeded";
@@ -300,7 +319,30 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() => setShowPortfolio((prev) => !prev)}
+              onClick={() => {
+                setShowLiked((prev) => !prev);
+                setShowPortfolio(false);
+              }}
+              aria-expanded={showLiked}
+              className={`h-8 border rounded-[2px] flex items-center gap-2 px-3 text-xs font-semibold transition-colors ${
+                showLiked
+                  ? "bg-steam-blue border-steam-blue text-white"
+                  : "bg-[#223648] hover:bg-raised border-line text-white"
+              }`}
+            >
+              <ThumbsUp className={`w-3.5 h-3.5 ${showLiked ? "text-white" : "text-accent"}`} />
+              <span>Liked</span>
+              <span className={`font-mono text-[11px] ${showLiked ? "text-white" : "text-accent"}`}>
+                {likedItems.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowPortfolio((prev) => !prev);
+                setShowLiked(false);
+              }}
               aria-expanded={showPortfolio}
               className="h-8 bg-[#223648] hover:bg-raised border border-line rounded-[2px] text-white flex items-center gap-2 px-3 text-xs font-semibold transition-colors"
             >
@@ -313,6 +355,104 @@ export default function Home() {
             </button>
           </div>
         </div>
+
+        {/* Collapsible Liked Contents Drawer inside Navbar */}
+        {clientDetail && showLiked && (
+          <div className="absolute left-0 right-0 top-full z-50 border-b border-[#2a475e] bg-[#16202d]/95 backdrop-blur-md shadow-2xl max-h-[75vh] overflow-y-auto">
+            <div className="max-w-[1440px] mx-auto px-6 py-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex items-center gap-2.5">
+                  <ThumbsUp className="w-4 h-4 text-accent" />
+                  <h2 className="text-base font-medium text-white">
+                    Liked Properties for {clientDetail.name} ({likedItems.length})
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLiked(false)}
+                  className="text-xs text-secondary hover:text-white flex items-center gap-1"
+                >
+                  <X className="w-4 h-4" /> Close
+                </button>
+              </div>
+
+              {likedItems.length === 0 ? (
+                <div className="py-8 text-center text-xs text-secondary">
+                  No liked properties yet. Swipe right or click Like on any deal in the Shortlist.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {likedItems.map(({ feedback, rec, excluded }) => {
+                    const title =
+                      rec?.address || excluded?.address || `Deal ${feedback.deal_id}`;
+                    const location = rec
+                      ? `${rec.city}, ${rec.state} (${rec.market_name})`
+                      : excluded
+                      ? `${excluded.city}, ${excluded.state} (${excluded.market_name})`
+                      : "";
+
+                    return (
+                      <div
+                        key={feedback.deal_id}
+                        className="bg-[#111923] border border-line rounded-[2px] p-3.5 space-y-2 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-semibold text-accent">
+                                {feedback.deal_id}
+                              </span>
+                              {rec && (
+                                <span className="px-1.5 py-0.5 rounded-[2px] bg-[#1a9fff]/20 border border-steam-blue/50 font-mono text-[10px] text-white">
+                                  #{rec.rank} · Fit {rec.fit_score}
+                                </span>
+                              )}
+                              {excluded && (
+                                <span className="px-1.5 py-0.5 rounded-[2px] bg-negative/15 border border-negative/40 text-[10px] text-negative">
+                                  Excluded ({excluded.rule_broken.replaceAll("_", " ")})
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="text-sm font-medium text-white mt-1">{title}</h3>
+                            {location && <p className="text-secondary text-[11px]">{location}</p>}
+                          </div>
+                          {feedback.created_at && (
+                            <span className="text-[10px] font-mono text-muted shrink-0">
+                              {feedback.created_at}
+                            </span>
+                          )}
+                        </div>
+
+                        {rec && (
+                          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-line/60">
+                            <div>
+                              <span className="text-[10px] text-secondary block">Cash Needed</span>
+                              <span className="font-mono font-semibold text-white">
+                                ${rec.financials.cash_needed.toLocaleString()}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-secondary block">Mid CoC</span>
+                              <span className="font-mono font-semibold text-positive">
+                                {(rec.financials.coc.mid * 100).toFixed(1)}%
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        {feedback.comment && (
+                          <p className="text-ink italic text-[11px] border-l-2 border-steam-blue pl-2">
+                            &ldquo;{feedback.comment}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Collapsible Client Portfolio Drawer inside Navbar */}
         {clientDetail && showPortfolio && (
