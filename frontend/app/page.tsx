@@ -30,8 +30,11 @@ import {
   MessageSquareQuote,
   ChevronDown,
   ChevronUp,
-  X
+  X,
+  Smartphone,
+  LayoutList
 } from "lucide-react";
+import { ShortlistReels } from "../components/ShortlistReels";
 
 export default function Home() {
   const [clients, setClients] = useState<ClientSummary[]>([]);
@@ -46,6 +49,7 @@ export default function Home() {
   // Exclusions filter
   const [exclusionFilter, setExclusionFilter] = useState<string>("all");
   const [showAllRecs, setShowAllRecs] = useState<boolean>(false);
+  const [shortlistView, setShortlistView] = useState<"reels" | "list">("reels");
 
   // Feedback Modal State
   const [feedbackDeal, setFeedbackDeal] = useState<RecommendationItem | null>(null);
@@ -148,6 +152,31 @@ export default function Home() {
     }
   };
 
+  const handleQuickReaction = async (deal: RecommendationItem, reaction: "up" | "down") => {
+    if (!selectedClientId) return;
+    try {
+      const res = await postFeedback({
+        client_id: selectedClientId,
+        deal_id: deal.deal_id,
+        reaction,
+        comment: ""
+      });
+
+      const actionLabel = reaction === "up" ? "Liked" : "Disliked";
+      setToastMessage(`${actionLabel} ${deal.deal_id}. ${res.impact_summary}`);
+      setTimeout(() => setToastMessage(null), 5000);
+
+      const [updatedRecs, updatedDetail] = await Promise.all([
+        getClientRecommendations(selectedClientId),
+        getClientDetail(selectedClientId)
+      ]);
+      setRecsData(updatedRecs);
+      setClientDetail(updatedDetail);
+    } catch (err: unknown) {
+      alert("Failed to record reaction: " + (err instanceof Error ? err.message : "Please try again"));
+    }
+  };
+
   if (error) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
@@ -181,7 +210,7 @@ export default function Home() {
   }) || [];
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen bg-canvas text-ink overflow-x-clip">
       {/* Toast Notification */}
       {toastMessage && (
         <div role="status" className="fixed bottom-6 right-6 z-50 bg-panel text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-line animate-fade-in">
@@ -413,7 +442,7 @@ export default function Home() {
         {/* TAB 1: SHORTLIST / RECOMMENDED DEALS */}
         {activeTab === "shortlist" && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-medium text-ink">Properties to consider</h3>
                 <p className="text-xs text-muted">
@@ -422,28 +451,65 @@ export default function Home() {
                 </p>
               </div>
 
-              {remainingDeals.length > 0 && (
-                <button
-                  onClick={() => setShowAllRecs(!showAllRecs)}
-                  className="text-xs font-semibold text-accent hover:text-accent flex items-center gap-1"
-                >
-                  {showAllRecs ? (
-                    <>
-                      Show top three <ChevronUp className="w-4 h-4" />
-                    </>
-                  ) : (
-                    <>
-                      View all {recsData?.recommendations.length} eligible deals <ChevronDown className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              )}
+              <div className="flex items-center gap-3 self-start sm:self-auto">
+                {shortlistView === "list" && remainingDeals.length > 0 && (
+                  <button
+                    onClick={() => setShowAllRecs(!showAllRecs)}
+                    className="text-xs font-semibold text-accent hover:text-accent flex items-center gap-1"
+                  >
+                    {showAllRecs ? (
+                      <>
+                        Show top three <ChevronUp className="w-4 h-4" />
+                      </>
+                    ) : (
+                      <>
+                        View all {recsData?.recommendations.length} eligible deals <ChevronDown className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {/* Reels / List View Switcher */}
+                <div className="flex items-center bg-panel p-1 rounded-lg border border-line text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setShortlistView("reels")}
+                    className={`px-2.5 py-1 rounded flex items-center gap-1.5 transition-colors ${
+                      shortlistView === "reels"
+                        ? "bg-raised text-ink border border-line-strong"
+                        : "text-muted hover:text-ink border border-transparent"
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    Reels
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShortlistView("list")}
+                    className={`px-2.5 py-1 rounded flex items-center gap-1.5 transition-colors ${
+                      shortlistView === "list"
+                        ? "bg-raised text-ink border border-line-strong"
+                        : "text-muted hover:text-ink border border-transparent"
+                    }`}
+                  >
+                    <LayoutList className="w-3.5 h-3.5" />
+                    List
+                  </button>
+                </div>
+              </div>
             </div>
 
             {primeDeals.length === 0 && !loading && <div className="empty-state"><h4>No eligible properties</h4><p>Review exclusions or explore markets to plan your next conversation.</p></div>}
-            {/* Deal Cards Grid */}
-            <div className="space-y-5">
-              {(showAllRecs ? recsData?.recommendations || [] : primeDeals).map((rec) => (
+
+            {shortlistView === "reels" && primeDeals.length > 0 ? (
+              <ShortlistReels
+                recommendations={recsData?.recommendations || []}
+                onSwipeReaction={handleQuickReaction}
+                onOpenFeedbackModal={handleOpenFeedback}
+              />
+            ) : (
+              <div className="space-y-5">
+                {(showAllRecs ? recsData?.recommendations || [] : primeDeals).map((rec) => (
                 <div
                   key={rec.deal_id}
                   className="deal-card bg-panel rounded-xl border border-line p-6 hover:border-line-strong transition-colors space-y-4"
@@ -597,7 +663,8 @@ export default function Home() {
                   )}
                 </div>
               ))}
-            </div>
+              </div>
+            )}
           </div>
         )}
 
