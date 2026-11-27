@@ -1,0 +1,7 @@
+{
+  "name": "str-search-monorepo",
+  "private": true,
+  "dependencies": {
+    "next": "16.4.6"
+  }
+}
