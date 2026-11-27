@@ -62,13 +62,13 @@ textarea::placeholder { color: #67707b; font-style: italic; }
 .desk-main { padding-bottom: 12px; }
 
 .steam-btn-green {
-  background: linear-gradient(to bottom, #799905 5%, #536904 95%);
-  color: #d2e885;
-  border: 1px solid #6b8705;
+  background: #2f5bd8;
+  color: #ffffff;
+  border: 1px solid #2f5bd8;
   border-radius: 2px;
 }
 .steam-btn-green:hover {
-  background: linear-gradient(to bottom, #8eb206 5%, #658005 95%);
+  background: #3b68e6;
   color: #ffffff;
 }
 
@@ -122,7 +122,7 @@ textarea::placeholder { color: #67707b; font-style: italic; }
 .empty-state h4 { color: #ffffff; font-size: 18px; margin-bottom: 8px; }
 
 [role="dialog"] { max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 2px; }
-[role="dialog"] button.bg-positive { background: linear-gradient(to bottom, #799905 5%, #536904 95%); color: #ffffff; }
+[role="dialog"] button.bg-positive { background: #2f5bd8; color: #ffffff; }
 [role="dialog"] button.bg-negative { color: #ffffff; }
 
 @media (max-width: 767px) {

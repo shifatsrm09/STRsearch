@@ -679,7 +679,7 @@ export function ShortlistReels({
             type="button"
             disabled={submitting}
             onClick={() => triggerReactionAndAdvance(cardRec, "up", 40)}
-            className="steam-btn-green flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold transition-colors"
+            className="bg-[#2f5bd8] hover:bg-[#3b68e6] text-white border border-[#2f5bd8] rounded-[2px] flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold transition-colors"
             title="Like (or swipe right)"
           >
             <ThumbsUp className="w-3.5 h-3.5" />
