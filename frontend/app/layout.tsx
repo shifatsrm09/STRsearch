@@ -35,7 +35,13 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body suppressHydrationWarning className="min-h-full flex flex-col text-ink">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col text-ink"
+        style={{
+          background: "#171a21 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M0 10.5H20' fill='none' stroke='%2320242d'/%3E%3Cpath d='M10.5 0V20' fill='none' stroke='%23262b34' stroke-dasharray='2 3'/%3E%3Cpath d='M8 10.5H13M10.5 8V13' fill='none' stroke='%233b4350'/%3E%3C/svg%3E\") 5px -8px / 26px 26px repeat fixed",
+        }}
+      >
         {children}
       </body>
     </html>
