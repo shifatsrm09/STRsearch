@@ -1,15 +1,34 @@
 import json
 import os
+from decimal import Decimal
 from pathlib import Path
 from typing import List, Dict, Optional, Any
 from datetime import date
+from dotenv import load_dotenv
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from app.models.market import Market
 from app.models.deal import Deal
 from app.models.client import ClientBase, ClientDetail, ClientSummary
 from app.models.feedback import Feedback, FeedbackCreate
 from app.models.call_summary import CallSummary
 
-DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "data"
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+DATA_DIR = ROOT_DIR / "data"
+load_dotenv(ROOT_DIR / ".env")
+
+
+def _normalize_pg_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    for k, v in row.items():
+        if isinstance(v, Decimal):
+            out[k] = float(v)
+        elif isinstance(v, date):
+            out[k] = v.isoformat()
+        else:
+            out[k] = v
+    return out
+
 
 class DataStore:
     _instance = None
@@ -20,6 +39,14 @@ class DataStore:
         self.clients: List[ClientBase] = []
         self.feedback: List[Feedback] = []
         self.call_summaries: List[CallSummary] = []
+        self.database_url: Optional[str] = None if os.getenv("PYTEST_CURRENT_TEST") else os.getenv("DATABASE_URL")
+        if self.database_url:
+            try:
+                self.load_from_postgres()
+                return
+            except Exception as exc:
+                print(f"[DataStore] Postgres load failed ({exc}); falling back to JSON seed files.")
+                self.database_url = None
         self.load_seed_data()
 
     @classmethod
@@ -27,6 +54,28 @@ class DataStore:
         if cls._instance is None:
             cls._instance = cls()
         return cls._instance
+
+    def _pg_connect(self):
+        return psycopg2.connect(self.database_url, connect_timeout=10)
+
+    def load_from_postgres(self):
+        """Loads all tables from Supabase/PostgreSQL."""
+        with self._pg_connect() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("SELECT * FROM markets ORDER BY id;")
+                self.markets = [Market(**_normalize_pg_row(r)) for r in cur.fetchall()]
+
+                cur.execute("SELECT * FROM deals ORDER BY id;")
+                self.deals = [Deal(**_normalize_pg_row(r)) for r in cur.fetchall()]
+
+                cur.execute("SELECT * FROM clients ORDER BY id;")
+                self.clients = [ClientBase(**_normalize_pg_row(r)) for r in cur.fetchall()]
+
+                cur.execute("SELECT * FROM feedback ORDER BY id;")
+                self.feedback = [Feedback(**_normalize_pg_row(r)) for r in cur.fetchall()]
+
+                cur.execute("SELECT * FROM call_summaries ORDER BY id;")
+                self.call_summaries = [CallSummary(**_normalize_pg_row(r)) for r in cur.fetchall()]
 
     def load_seed_data(self):
         """Loads data from the JSON seed files."""
@@ -100,17 +149,42 @@ class DataStore:
 
     def add_feedback(self, fb_create: FeedbackCreate) -> Feedback:
         """
-        Adds new feedback or updates an existing reaction for (client_id, deal_id).
-        Chronologically preserves history while updating effective status.
+        Adds new feedback for (client_id, deal_id).
+        Persists to Supabase/PostgreSQL when DATABASE_URL is configured, and updates in-memory state.
         """
         now_str = date.today().isoformat()
-        new_fb = Feedback(
-            id=len(self.feedback) + 1,
-            client_id=fb_create.client_id,
-            deal_id=fb_create.deal_id,
-            reaction=fb_create.reaction,
-            comment=fb_create.comment or "",
-            created_at=now_str
-        )
+        comment = fb_create.comment or ""
+
+        if self.database_url:
+            with self._pg_connect() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO feedback (client_id, deal_id, reaction, comment, created_at)
+                        VALUES (%s, %s, %s, %s, %s)
+                        RETURNING id, created_at;
+                        """,
+                        (fb_create.client_id, fb_create.deal_id, fb_create.reaction, comment, now_str),
+                    )
+                    row_id, created_at = cur.fetchone()
+                conn.commit()
+            new_fb = Feedback(
+                id=row_id,
+                client_id=fb_create.client_id,
+                deal_id=fb_create.deal_id,
+                reaction=fb_create.reaction,
+                comment=comment,
+                created_at=created_at.isoformat() if isinstance(created_at, date) else str(created_at),
+            )
+        else:
+            new_fb = Feedback(
+                id=len(self.feedback) + 1,
+                client_id=fb_create.client_id,
+                deal_id=fb_create.deal_id,
+                reaction=fb_create.reaction,
+                comment=comment,
+                created_at=now_str,
+            )
+
         self.feedback.append(new_fb)
         return new_fb

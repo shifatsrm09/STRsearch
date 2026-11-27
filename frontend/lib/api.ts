@@ -5,7 +5,12 @@ import {
   MarketGuidanceResponse
 } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== "undefined" &&
+  !["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "/api"
+    : "http://localhost:8000");
 
 export async function getClients(): Promise<ClientSummary[]> {
   const res = await fetch(`${API_BASE}/clients`, { cache: "no-store" });
