@@ -18,12 +18,14 @@ interface ShortlistReelsProps {
   recommendations: RecommendationItem[];
   onSwipeReaction: (deal: RecommendationItem, reaction: "up" | "down") => Promise<void>;
   onOpenFeedbackModal: (deal: RecommendationItem, reaction: "up" | "down") => void;
+  reelViewport?: "mobile" | "web";
 }
 
 export function ShortlistReels({
   recommendations,
   onSwipeReaction,
   onOpenFeedbackModal,
+  reelViewport = "mobile",
 }: ShortlistReelsProps) {
   // Keep a stable reel queue order so swiping left/right never removes or reshuffles
   // a deal out from under the user when they scroll back up.
@@ -115,6 +117,11 @@ export function ShortlistReels({
         b.style.display = "";
       }
 
+      if (reelViewport === "web") {
+        setHasOverflow(false);
+        return;
+      }
+
       if (isExpanded) {
         setHasOverflow(true);
         return;
@@ -138,7 +145,7 @@ export function ShortlistReels({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [rec?.deal_id, expandedDealId, rec]);
+  }, [rec?.deal_id, expandedDealId, rec, reelViewport]);
 
   const goToIndex = useCallback(
     (nextIdx: number, instant = false) => {
@@ -390,6 +397,7 @@ export function ShortlistReels({
             index={Math.max(0, orderedDeals.findIndex((d) => d.deal_id === cardRec.deal_id))}
             highlights={cardRec.highlights}
             turnkey={cardRec.turnkey}
+            wide={reelViewport === "web"}
           />
 
           {/* Top Overlays */}
@@ -455,129 +463,166 @@ export function ShortlistReels({
           </div>
         </div>
 
-        {/* Card Body: shows full content naturally; if it overflows, shows as much as fits + View more button */}
+        {/* Card Body: shows full content naturally; in web view uses 2-column layout without View more */}
         {(() => {
+          const isWeb = reelViewport === "web";
           const isExpanded = isScrollable && expandedDealId === cardRec.deal_id;
+
+          const financialsBlock = (
+            <div data-reel-block className="grid grid-cols-2 gap-2">
+              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Needed</span>
+                <span className="font-mono text-base font-semibold text-white mt-0.5 block">
+                  ${cardRec.financials.cash_needed.toLocaleString()}
+                </span>
+              </div>
+              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Flow (Mid)</span>
+                <span className="font-mono text-base font-semibold text-accent mt-0.5 block">
+                  ${cardRec.financials.cash_flow.mid.toLocaleString()}/yr
+                </span>
+              </div>
+              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                <span className="text-secondary uppercase tracking-wider block text-[10px]">CoC (Low / Mid / High)</span>
+                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
+                  {(cardRec.financials.coc.low * 100).toFixed(1)}% /{" "}
+                  <span className="text-positive">
+                    {(cardRec.financials.coc.mid * 100).toFixed(1)}%
+                  </span>{" "}
+                  / {(cardRec.financials.coc.high * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                <span className="text-secondary uppercase tracking-wider block text-[10px]">Yr 1 Tax Shield</span>
+                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
+                  ${cardRec.financials.est_year1_tax_savings.toLocaleString()} (
+                  {(cardRec.financials.tax_roi * 100).toFixed(1)}%)
+                </span>
+              </div>
+            </div>
+          );
+
+          const debtSetupBlock = (
+            <div data-reel-block className="grid grid-cols-2 gap-2">
+              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                <span className="text-secondary uppercase tracking-wider block text-[10px]">Annual Debt Svc</span>
+                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
+                  ${cardRec.financials.debt_service.toLocaleString()}/yr
+                </span>
+              </div>
+              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
+                <span className="text-secondary uppercase tracking-wider block text-[10px]">Setup (+10% buf)</span>
+                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
+                  ${cardRec.financials.setup_with_buffer.toLocaleString()}
+                </span>
+              </div>
+            </div>
+          );
+
+          const planBlock = cardRec.plan_metadata?.has_alternate_plan && (
+            <div data-reel-block className="bg-raised border border-line-strong rounded-[2px] p-2.5 flex items-start gap-2">
+              <Layers className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <span className="font-semibold text-white block">
+                  Plan Option: {cardRec.plan_metadata.plan_type}
+                </span>
+                <p className="text-ink leading-snug">
+                  {cardRec.plan_metadata.plan_comparison_note}
+                </p>
+              </div>
+            </div>
+          );
+
+          const whyBlock = (
+            <div data-reel-block className="border-l-2 border-steam-blue pl-3 py-0.5 space-y-1">
+              <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block">
+                Why this fits
+              </span>
+              <p className="text-ink leading-relaxed">{cardRec.why_this_deal}</p>
+            </div>
+          );
+
+          const compromiseBlock = (
+            <div data-reel-block className="border-l-2 border-negative/70 pl-3 py-0.5 space-y-1">
+              <span className="font-semibold text-negative uppercase tracking-wider text-[10px] block">
+                Known compromise
+              </span>
+              <p className="text-ink leading-relaxed">{cardRec.compromise}</p>
+            </div>
+          );
+
+          const nextStepBlock = cardRec.next_step && (
+            <div data-reel-block className="bg-[#111923] border border-line rounded-[2px] p-2.5 space-y-0.5">
+              <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
+                Recommended next step
+              </span>
+              <p className="text-ink">{cardRec.next_step}</p>
+            </div>
+          );
+
+          const highlightsBlock = cardRec.highlights.length > 0 && (
+            <div data-reel-block className="space-y-1.5 pt-1">
+              <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
+                Property highlights
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {cardRec.highlights.map((h, i) => (
+                  <span
+                    key={i}
+                    className="bg-raised px-2 py-0.5 rounded-[2px] text-[11px] text-accent border border-line"
+                  >
+                    {h}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+
+          const analystNoteBlock = cardRec.analyst_notes && (
+            <p data-reel-block className="text-[11px] text-secondary italic pt-1">
+              Analyst note: {cardRec.analyst_notes}
+            </p>
+          );
 
           return (
             <div className="flex-1 min-h-0 relative flex flex-col bg-panel">
               <div
                 ref={isScrollable ? bodyScrollRef : undefined}
-                className={`flex-1 min-h-0 p-4 space-y-3 text-xs ${
-                  isExpanded
+                className={`flex-1 min-h-0 p-4 text-xs ${
+                  isWeb || isExpanded
                     ? "overflow-y-auto overscroll-contain"
                     : "overflow-hidden"
-                }`}
+                } ${isWeb ? "" : "space-y-3"}`}
               >
-                <div data-reel-block className="grid grid-cols-2 gap-2">
-                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                    <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Needed</span>
-                    <span className="font-mono text-base font-semibold text-white mt-0.5 block">
-                      ${cardRec.financials.cash_needed.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                    <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Flow (Mid)</span>
-                    <span className="font-mono text-base font-semibold text-accent mt-0.5 block">
-                      ${cardRec.financials.cash_flow.mid.toLocaleString()}/yr
-                    </span>
-                  </div>
-                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                    <span className="text-secondary uppercase tracking-wider block text-[10px]">CoC (Low / Mid / High)</span>
-                    <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                      {(cardRec.financials.coc.low * 100).toFixed(1)}% /{" "}
-                      <span className="text-positive">
-                        {(cardRec.financials.coc.mid * 100).toFixed(1)}%
-                      </span>{" "}
-                      / {(cardRec.financials.coc.high * 100).toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                    <span className="text-secondary uppercase tracking-wider block text-[10px]">Yr 1 Tax Shield</span>
-                    <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                      ${cardRec.financials.est_year1_tax_savings.toLocaleString()} (
-                      {(cardRec.financials.tax_roi * 100).toFixed(1)}%)
-                    </span>
-                  </div>
-                </div>
-
-                <div data-reel-block className="grid grid-cols-2 gap-2">
-                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                    <span className="text-secondary uppercase tracking-wider block text-[10px]">Annual Debt Svc</span>
-                    <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                      ${cardRec.financials.debt_service.toLocaleString()}/yr
-                    </span>
-                  </div>
-                  <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                    <span className="text-secondary uppercase tracking-wider block text-[10px]">Setup (+10% buf)</span>
-                    <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                      ${cardRec.financials.setup_with_buffer.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-
-                {cardRec.plan_metadata?.has_alternate_plan && (
-                  <div data-reel-block className="bg-raised border border-line-strong rounded-[2px] p-2.5 flex items-start gap-2">
-                    <Layers className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />
-                    <div className="min-w-0">
-                      <span className="font-semibold text-white block">
-                        Plan Option: {cardRec.plan_metadata.plan_type}
-                      </span>
-                      <p className="text-ink leading-snug">
-                        {cardRec.plan_metadata.plan_comparison_note}
-                      </p>
+                {isWeb ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    <div className="space-y-3">
+                      {financialsBlock}
+                      {debtSetupBlock}
+                      {planBlock}
+                      {highlightsBlock}
+                      {analystNoteBlock}
+                    </div>
+                    <div className="space-y-3">
+                      {whyBlock}
+                      {compromiseBlock}
+                      {nextStepBlock}
                     </div>
                   </div>
+                ) : (
+                  <>
+                    {financialsBlock}
+                    {debtSetupBlock}
+                    {planBlock}
+                    {whyBlock}
+                    {compromiseBlock}
+                    {nextStepBlock}
+                    {highlightsBlock}
+                    {analystNoteBlock}
+                  </>
                 )}
 
-                <div data-reel-block className="border-l-2 border-steam-blue pl-3 py-0.5 space-y-1">
-                  <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block">
-                    Why this fits
-                  </span>
-                  <p className="text-ink leading-relaxed">{cardRec.why_this_deal}</p>
-                </div>
-
-                <div data-reel-block className="border-l-2 border-negative/70 pl-3 py-0.5 space-y-1">
-                  <span className="font-semibold text-negative uppercase tracking-wider text-[10px] block">
-                    Known compromise
-                  </span>
-                  <p className="text-ink leading-relaxed">{cardRec.compromise}</p>
-                </div>
-
-                {cardRec.next_step && (
-                  <div data-reel-block className="bg-[#111923] border border-line rounded-[2px] p-2.5 space-y-0.5">
-                    <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
-                      Recommended next step
-                    </span>
-                    <p className="text-ink">{cardRec.next_step}</p>
-                  </div>
-                )}
-
-                {cardRec.highlights.length > 0 && (
-                  <div data-reel-block className="space-y-1.5 pt-1">
-                    <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
-                      Property highlights
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {cardRec.highlights.map((h, i) => (
-                        <span
-                          key={i}
-                          className="bg-raised px-2 py-0.5 rounded-[2px] text-[11px] text-accent border border-line"
-                        >
-                          {h}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {cardRec.analyst_notes && (
-                  <p data-reel-block className="text-[11px] text-secondary italic pt-1">
-                    Analyst note: {cardRec.analyst_notes}
-                  </p>
-                )}
-
-                {isExpanded && (
+                {!isWeb && isExpanded && (
                   <div className="pt-2">
                     <button
                       type="button"
@@ -591,7 +636,7 @@ export function ShortlistReels({
                 )}
               </div>
 
-              {isScrollable && hasOverflow && !isExpanded && (
+              {!isWeb && isScrollable && hasOverflow && !isExpanded && (
                 <div className="shrink-0 px-4 pb-2.5 pt-1 bg-panel">
                   <button
                     type="button"
@@ -686,7 +731,9 @@ export function ShortlistReels({
                 ? "inset(0px -100vw 0px -100vw)"
                 : "inset(-140px -100vw 0px -100vw)",
           }}
-          className="w-full max-w-[440px] h-[calc(100dvh-135px)] min-h-[440px] max-h-[820px] relative"
+          className={`w-full ${
+            reelViewport === "web" ? "max-w-[1100px]" : "max-w-[440px]"
+          } h-[calc(100dvh-135px)] min-h-[440px] max-h-[820px] relative transition-[max-width] duration-300 ease-out`}
         >
           {/* Left Side Big Minimal-Visibility Dislike Icon (placed far left of reel) */}
           {swipeDirection === "dislike" && (

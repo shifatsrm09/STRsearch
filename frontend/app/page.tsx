@@ -32,6 +32,7 @@ import {
   ChevronUp,
   X,
   Smartphone,
+  Monitor,
   LayoutList
 } from "lucide-react";
 import { ShortlistReels } from "../components/ShortlistReels";
@@ -50,6 +51,7 @@ export default function Home() {
   const [exclusionFilter, setExclusionFilter] = useState<string>("all");
   const [showAllRecs, setShowAllRecs] = useState<boolean>(false);
   const [shortlistView, setShortlistView] = useState<"reels" | "list">("reels");
+  const [reelViewport, setReelViewport] = useState<"mobile" | "web">("mobile");
   const [showPortfolio, setShowPortfolio] = useState<boolean>(false);
   const [showSidebar, setShowSidebar] = useState<boolean>(true);
 
@@ -271,8 +273,23 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Right Controls: Original size Client Selector + Client Portfolio Toggle */}
+          {/* Right Controls: Reel Viewport Toggle + Client Selector + Client Portfolio Toggle */}
           <div className="flex items-center gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setReelViewport((prev) => (prev === "mobile" ? "web" : "mobile"))}
+              aria-pressed={reelViewport === "web"}
+              aria-label={reelViewport === "mobile" ? "Switch to Web View" : "Switch to Mobile View"}
+              title={reelViewport === "mobile" ? "Switch to Web View (wider reels)" : "Switch to Mobile View (compact reels)"}
+              className="w-8 h-8 bg-[#223648] hover:bg-raised border border-line rounded-[2px] text-white flex items-center justify-center transition-colors"
+            >
+              {reelViewport === "mobile" ? (
+                <Smartphone className="w-4 h-4 text-accent" />
+              ) : (
+                <Monitor className="w-4 h-4 text-accent" />
+              )}
+            </button>
+
             <div className="h-8 flex items-center gap-2 bg-[#223648] px-1 rounded-[2px] border border-line">
               <label htmlFor="client-select" className="text-[11px] uppercase tracking-wider font-semibold text-secondary pl-1.5">
                 Client
@@ -592,6 +609,7 @@ export default function Home() {
                 recommendations={recsData?.recommendations || []}
                 onSwipeReaction={handleQuickReaction}
                 onOpenFeedbackModal={handleOpenFeedback}
+                reelViewport={reelViewport}
               />
             ) : (
               <div className="space-y-5 pt-12">

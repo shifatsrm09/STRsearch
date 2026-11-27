@@ -87,7 +87,7 @@ textarea::placeholder { color: #67707b; font-style: italic; }
 .client-dossier > div:first-child { padding-bottom: 20px; }
 .client-dossier > .grid > div { background: transparent; border: 0; border-radius: 0; padding: 0 16px 0 0; }
 .client-dossier > .grid > div + div { border-left: 1px solid #2a475e; padding-left: 24px; }
-.client-dossier .line-clamp-3 { -webkit-line-clamp: unset; }
+.client-dossier .line-clamp-3 { line-clamp: unset; -webkit-line-clamp: unset; }
 
 .evidence-panel > div:first-child { color: #66c0f4; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
 .evidence-note { padding: 0 0 0 14px; border-left: 2px solid #1a9fff; }
