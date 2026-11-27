@@ -240,7 +240,7 @@ export default function Home() {
       )}
 
       {/* Top Header (Steam #171a21 Charcoal-Navy Bar + Integrated Navigation & Portfolio Drawer) */}
-      <header className="desk-header shrink-0 bg-[#171a21] border-b border-[#2a475e] relative z-40">
+      <header className="desk-header shrink-0 bg-[#171a21] border-b border-black/70 shadow-[0_4px_16px_rgba(0,0,0,0.65)] relative z-40">
         {/* Primary Steam Navbar Row */}
         <div className="w-full px-5 md:pl-5 md:pr-6 py-3 flex flex-wrap items-center justify-between gap-4">
           {/* Brand + 3-Bar Sidebar Toggle aligned inside the right wall of the w-72 (288px) sidebar */}
@@ -517,12 +517,13 @@ export default function Home() {
 
         {/* Main Content Area */}
         <main
-          className={`desk-main flex-1 min-w-0 min-h-0 w-full max-w-[1440px] mx-auto px-6 transition-all duration-300 ease-out ${
+          className={`desk-main flex-1 min-w-0 min-h-0 w-full transition-all duration-300 ease-out ${
             activeTab === "shortlist" && shortlistView === "reels"
               ? "overflow-hidden !py-0 flex flex-col justify-center"
-              : "overflow-y-auto py-4 space-y-4"
+              : "overflow-y-auto py-4"
           }`}
         >
+        <div className={`w-full max-w-[1440px] mx-auto px-6 ${activeTab === "shortlist" && shortlistView === "reels" ? "" : "space-y-4"}`}>
         {loading && <div role="status" className="loading-state">Loading client workspace…</div>}
         <div hidden={loading} className={activeTab === "shortlist" && shortlistView === "reels" ? "w-full" : "space-y-4"}>
 
@@ -556,25 +557,6 @@ export default function Home() {
         {/* TAB 1: SHORTLIST / RECOMMENDED DEALS */}
         {activeTab === "shortlist" && (
           <div className="space-y-2">
-            {shortlistView === "list" && remainingDeals.length > 0 && (
-              <div className="flex items-center justify-start">
-                <button
-                  onClick={() => setShowAllRecs(!showAllRecs)}
-                  className="text-xs font-semibold text-accent hover:text-white flex items-center gap-1"
-                >
-                  {showAllRecs ? (
-                    <>
-                      Show top three <ChevronUp className="w-4 h-4" />
-                    </>
-                  ) : (
-                    <>
-                      View all {recsData?.recommendations.length} eligible deals <ChevronDown className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-
             <div className="fixed right-4 sm:right-8 top-[88px] z-30 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
               <span className="text-secondary mr-1">Viewing</span>
               <button
@@ -612,8 +594,8 @@ export default function Home() {
                 onOpenFeedbackModal={handleOpenFeedback}
               />
             ) : (
-              <div className="space-y-5">
-                {(showAllRecs ? recsData?.recommendations || [] : primeDeals).map((rec) => (
+              <div className="space-y-5 pt-12">
+                {(recsData?.recommendations || []).map((rec) => (
                 <div
                   key={rec.deal_id}
                   className="deal-card bg-panel rounded-xl border border-line p-6 hover:border-line-strong transition-colors space-y-4"
@@ -1018,6 +1000,7 @@ export default function Home() {
             )}
           </div>
         )}
+        </div>
         </div>
       </main>
       </div>
