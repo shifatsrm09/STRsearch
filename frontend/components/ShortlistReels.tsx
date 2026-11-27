@@ -33,16 +33,18 @@ export function ShortlistReels({
   const [submitting, setSubmitting] = useState(false);
   const [sessionReactions, setSessionReactions] = useState<Record<string, "up" | "down">>({});
 
-  // Track exiting card (flying all the way sideways at an angle) and rising state for incoming card
+  // Track exiting card (either angled sideways swipe or vertical reel scroll) and incoming entry offset
   const [exitingCard, setExitingCard] = useState<{
     deal: RecommendationItem;
-    direction: "left" | "right";
+    exitType: "swipe-left" | "swipe-right" | "scroll-up" | "scroll-down";
     startDragX: number;
     animateOut: boolean;
   } | null>(null);
-  const [isRisingFromBelow, setIsRisingFromBelow] = useState(false);
+  const [enterFrom, setEnterFrom] = useState<"bottom" | "top" | null>(null);
 
   const bodyScrollRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lastWheelNavRef = useRef<number>(0);
   const pointerStart = useRef<{
     x: number;
     y: number;
@@ -65,7 +67,7 @@ export function ShortlistReels({
       setActiveDealId(recommendations[0].deal_id);
       setSessionReactions({});
       setExitingCard(null);
-      setIsRisingFromBelow(false);
+      setEnterFrom(null);
     }
   }, [recommendations, activeDealId]);
 
@@ -83,17 +85,36 @@ export function ShortlistReels({
 
   const goToIndex = useCallback(
     (nextIdx: number) => {
-      if (nextIdx < 0 || nextIdx >= recommendations.length || submitting) return;
+      if (nextIdx < 0 || nextIdx >= recommendations.length || submitting || !rec) return;
+      if (nextIdx === activeIndex) return;
+
       const nextDeal = recommendations[nextIdx];
-      setIsRisingFromBelow(true);
+      const isNext = nextIdx > activeIndex;
+
+      setSubmitting(true);
+      setExitingCard({
+        deal: rec,
+        exitType: isNext ? "scroll-up" : "scroll-down",
+        startDragX: 0,
+        animateOut: false,
+      });
+
+      setEnterFrom(isNext ? "bottom" : "top");
       setActiveDealId(nextDeal.deal_id);
+
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          setIsRisingFromBelow(false);
+          setExitingCard((prev) => (prev ? { ...prev, animateOut: true } : null));
+          setEnterFrom(null);
         });
       });
+
+      setTimeout(() => {
+        setExitingCard(null);
+        setSubmitting(false);
+      }, 650);
     },
-    [recommendations, submitting]
+    [recommendations, submitting, rec, activeIndex]
   );
 
   const triggerReactionAndAdvance = useCallback(
@@ -107,20 +128,20 @@ export function ShortlistReels({
           ? recommendations[currentIdx + 1]
           : recommendations[0];
 
-      const direction: "left" | "right" = reaction === "up" ? "right" : "left";
+      const exitType = reaction === "up" ? "swipe-right" : "swipe-left";
 
       setSessionReactions((prev) => ({ ...prev, [deal.deal_id]: reaction }));
 
       setExitingCard({
         deal,
-        direction,
+        exitType,
         startDragX: currentDragX,
         animateOut: false,
       });
 
       setDragX(0);
       if (nextDeal && nextDeal.deal_id !== deal.deal_id) {
-        setIsRisingFromBelow(true);
+        setEnterFrom("bottom");
         setActiveDealId(nextDeal.deal_id);
       }
 
@@ -129,14 +150,18 @@ export function ShortlistReels({
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setExitingCard((prev) => (prev ? { ...prev, animateOut: true } : null));
-          setIsRisingFromBelow(false);
         });
       });
+
+      // Brief delay so the swiped card visibly glides out before the next card rises
+      setTimeout(() => {
+        setEnterFrom(null);
+      }, 320);
 
       setTimeout(() => {
         setExitingCard(null);
         setSubmitting(false);
-      }, 320);
+      }, 1200);
     },
     [recommendations, submitting, onSwipeReaction]
   );
@@ -158,6 +183,47 @@ export function ShortlistReels({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeIndex, goToIndex, rec]);
+
+  // Mouse wheel navigation across reels + seamless advance when scrolling past inner content bottom/top
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (submitting || !rec) return;
+      if (Math.abs(e.deltaY) < 8) return;
+
+      const bodyEl = bodyScrollRef.current;
+      if (bodyEl && bodyEl.contains(e.target as Node)) {
+        const hasOverflow = bodyEl.scrollHeight > bodyEl.clientHeight + 2;
+        const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 2;
+        const atTop = bodyEl.scrollTop <= 2;
+
+        if (hasOverflow && ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop))) {
+          // Still room to scroll inside the card body
+          return;
+        }
+      }
+
+      const now = Date.now();
+      if (e.deltaY > 0 && activeIndex < recommendations.length - 1) {
+        e.preventDefault();
+        if (now - lastWheelNavRef.current > 650) {
+          lastWheelNavRef.current = now;
+          goToIndex(activeIndex + 1);
+        }
+      } else if (e.deltaY < 0 && activeIndex > 0) {
+        e.preventDefault();
+        if (now - lastWheelNavRef.current > 650) {
+          lastWheelNavRef.current = now;
+          goToIndex(activeIndex - 1);
+        }
+      }
+    };
+
+    stageEl.addEventListener("wheel", handleWheel, { passive: false });
+    return () => stageEl.removeEventListener("wheel", handleWheel);
+  }, [activeIndex, goToIndex, rec, recommendations.length, submitting]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (submitting) return;
@@ -220,7 +286,7 @@ export function ShortlistReels({
       return;
     }
 
-    const SWIPE_THRESHOLD = 75;
+    const SWIPE_THRESHOLD = 155;
     if (Math.abs(dragX) >= SWIPE_THRESHOLD) {
       triggerReactionAndAdvance(rec, dragX > 0 ? "up" : "down", dragX);
     } else {
@@ -230,15 +296,17 @@ export function ShortlistReels({
 
   if (!rec) return null;
 
-  const swipeProgress = Math.min(Math.abs(dragX) / 100, 1);
+  const SWIPE_ACTIVATION_OFFSET = 35;
+  const effectiveDrag = Math.max(0, Math.abs(dragX) - SWIPE_ACTIVATION_OFFSET);
+  const swipeProgress = Math.min(effectiveDrag / 120, 1);
   const swipeDirection: "like" | "dislike" | null =
-    exitingCard?.direction === "right"
+    exitingCard?.exitType === "swipe-right"
       ? "like"
-      : exitingCard?.direction === "left"
+      : exitingCard?.exitType === "swipe-left"
       ? "dislike"
-      : dragX > 14
+      : dragX > SWIPE_ACTIVATION_OFFSET
       ? "like"
-      : dragX < -14
+      : dragX < -SWIPE_ACTIVATION_OFFSET
       ? "dislike"
       : null;
 
@@ -456,30 +524,9 @@ export function ShortlistReels({
 
   return (
     <div className="flex flex-col items-center gap-3 w-full">
-      {/* Top Controls Bar (Counter, Prev/Next, and Like/Dislike moved to top) */}
-      <div className="w-full max-w-[440px] flex items-center justify-between gap-2 bg-panel border border-line rounded-xl px-3 py-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onOpenFeedbackModal(rec, "down")}
-            className="p-1.5 rounded-lg bg-canvas border border-line hover:border-red-400/60 text-red-400 transition-colors"
-            title="Dislike with comment"
-            aria-label="Dislike with comment"
-          >
-            <ThumbsDown className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenFeedbackModal(rec, "up")}
-            className="p-1.5 rounded-lg bg-canvas border border-line hover:border-emerald-400/60 text-emerald-400 transition-colors"
-            title="Like with comment"
-            aria-label="Like with comment"
-          >
-            <ThumbsUp className="w-4 h-4" />
-          </button>
-        </div>
-
-        <span className="text-[11px] text-muted hidden sm:inline">
+      {/* Top Controls Bar (Swipe guide, Prev/Next, and Scroll Counter) */}
+      <div className="w-full max-w-[440px] flex items-center justify-between gap-2 bg-panel border border-line rounded-none px-3 py-2">
+        <span className="text-[11px] text-muted">
           ← Dislike · Swipe · Like →
         </span>
 
@@ -512,29 +559,35 @@ export function ShortlistReels({
         </div>
       </div>
 
-      {/* Main Reels Stage — clipPath clips bottom rise while allowing cards to fly all the way left/right */}
+      {/* Main Reels Stage — clipPath clips vertical scroll cleanly while allowing horizontal swipes all the way left/right */}
       <div className="relative w-full flex justify-center">
         <div
-          style={{ clipPath: "inset(-140px -100vw 0px -100vw)" }}
+          ref={stageRef}
+          style={{
+            clipPath:
+              exitingCard?.exitType === "scroll-up" || exitingCard?.exitType === "scroll-down"
+                ? "inset(0px -100vw 0px -100vw)"
+                : "inset(-140px -100vw 0px -100vw)",
+          }}
           className="w-full max-w-[440px] h-[74vh] min-h-[600px] max-h-[820px] relative"
         >
-          {/* Left Side Big Minimal-Visibility Dislike Icon */}
+          {/* Left Side Big Minimal-Visibility Dislike Icon (placed far left of reel) */}
           {swipeDirection === "dislike" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-full border border-red-400/40 bg-panel/60 p-5"
+              className="pointer-events-none absolute -left-40 md:-left-56 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-full border border-red-400/40 bg-panel/60 p-5 transition-opacity duration-150"
             >
-              <ThumbsDown className="w-14 h-14 text-red-400 stroke-[1.5]" />
+              <ThumbsDown className="w-16 h-16 text-red-400 stroke-[1.5]" />
             </div>
           )}
 
-          {/* Right Side Big Minimal-Visibility Like Icon */}
+          {/* Right Side Big Minimal-Visibility Like Icon (placed far right of reel) */}
           {swipeDirection === "like" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-full border border-emerald-400/40 bg-panel/60 p-5"
+              className="pointer-events-none absolute -right-40 md:-right-56 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center rounded-full border border-emerald-400/40 bg-panel/60 p-5 transition-opacity duration-150"
             >
-              <ThumbsUp className="w-14 h-14 text-emerald-400 stroke-[1.5]" />
+              <ThumbsUp className="w-16 h-16 text-emerald-400 stroke-[1.5]" />
             </div>
           )}
 
@@ -542,7 +595,7 @@ export function ShortlistReels({
           {swipeDirection === "dislike" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none sm:hidden absolute left-2 top-1/2 -translate-y-1/2 z-30 rounded-full border border-red-400/40 bg-canvas/70 p-3.5"
+              className="pointer-events-none sm:hidden absolute left-2 top-1/2 -translate-y-1/2 z-30 rounded-full border border-red-400/40 bg-canvas/70 p-3.5 transition-opacity duration-150"
             >
               <ThumbsDown className="w-10 h-10 text-red-400 stroke-[1.5]" />
             </div>
@@ -550,13 +603,13 @@ export function ShortlistReels({
           {swipeDirection === "like" && (
             <div
               style={{ opacity: sideIconOpacity }}
-              className="pointer-events-none sm:hidden absolute right-2 top-1/2 -translate-y-1/2 z-30 rounded-full border border-emerald-400/40 bg-canvas/70 p-3.5"
+              className="pointer-events-none sm:hidden absolute right-2 top-1/2 -translate-y-1/2 z-30 rounded-full border border-emerald-400/40 bg-canvas/70 p-3.5 transition-opacity duration-150"
             >
               <ThumbsUp className="w-10 h-10 text-emerald-400 stroke-[1.5]" />
             </div>
           )}
 
-          {/* Incoming / Active Card (rises from below when advancing) */}
+          {/* Incoming / Active Card (rises from below or slides from top without blinking) */}
           <article
             key={rec.deal_id}
             onPointerDown={handlePointerDown}
@@ -564,40 +617,59 @@ export function ShortlistReels({
             onPointerUp={finishSwipe}
             onPointerCancel={finishSwipe}
             style={{
-              transform: isRisingFromBelow
-                ? "translateY(100%)"
-                : `translateX(${dragX}px) rotate(${dragX * 0.055}deg)`,
-              opacity: isRisingFromBelow ? 0.35 : 1,
+              transform:
+                enterFrom === "bottom"
+                  ? "translateY(100%)"
+                  : enterFrom === "top"
+                  ? "translateY(-100%)"
+                  : `translateX(${dragX}px) rotate(${dragX * 0.055}deg)`,
+              opacity: 1,
+              willChange: "transform",
               transition: isSwiping
                 ? "none"
-                : isRisingFromBelow
+                : enterFrom !== null
                 ? "none"
-                : "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease-out",
+                : exitingCard?.exitType === "scroll-up" || exitingCard?.exitType === "scroll-down"
+                ? "transform 620ms cubic-bezier(0.22, 1, 0.36, 1)"
+                : "transform 850ms cubic-bezier(0.22, 1, 0.36, 1)",
               touchAction: "pan-y",
             }}
-            className={`relative z-10 h-full w-full rounded-2xl border border-line-strong bg-panel flex flex-col overflow-hidden shadow-2xl ${
+            className={`relative z-10 h-full w-full rounded-none border border-line-strong bg-panel flex flex-col overflow-hidden shadow-2xl ${
               isSwiping ? "cursor-grabbing select-none" : "cursor-grab"
             }`}
           >
             {renderCardInner(rec, true)}
           </article>
 
-          {/* Exiting Card Layer (flies all the way left/right at an angle without clipping) */}
+          {/* Exiting Card Layer */}
           {exitingCard && (
             <article
               style={{
                 transform: exitingCard.animateOut
-                  ? exitingCard.direction === "right"
-                    ? "translateX(150vw) rotate(18deg)"
-                    : "translateX(-150vw) rotate(-18deg)"
-                  : `translateX(${exitingCard.startDragX}px) rotate(${
+                  ? exitingCard.exitType === "swipe-right"
+                    ? "translateX(calc(55vw + 260px)) rotate(16deg)"
+                    : exitingCard.exitType === "swipe-left"
+                    ? "translateX(calc(-55vw - 260px)) rotate(-16deg)"
+                    : exitingCard.exitType === "scroll-up"
+                    ? "translateY(-100%)"
+                    : "translateY(100%)"
+                  : exitingCard.exitType === "swipe-left" || exitingCard.exitType === "swipe-right"
+                  ? `translateX(${exitingCard.startDragX}px) rotate(${
                       exitingCard.startDragX * 0.055
-                    }deg)`,
-                opacity: exitingCard.animateOut ? 0.15 : 1,
+                    }deg)`
+                  : "translateY(0%)",
+                opacity:
+                  exitingCard.animateOut &&
+                  (exitingCard.exitType === "swipe-left" || exitingCard.exitType === "swipe-right")
+                    ? 0.8
+                    : 1,
+                willChange: "transform, opacity",
                 transition:
-                  "transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease-out",
+                  exitingCard.exitType === "scroll-up" || exitingCard.exitType === "scroll-down"
+                    ? "transform 620ms cubic-bezier(0.22, 1, 0.36, 1)"
+                    : "transform 1100ms cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 1100ms ease-out",
               }}
-              className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-2xl border border-line-strong bg-panel flex flex-col overflow-hidden shadow-2xl"
+              className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-none border border-line-strong bg-panel flex flex-col overflow-hidden shadow-2xl"
             >
               {renderCardInner(exitingCard.deal, false)}
             </article>
