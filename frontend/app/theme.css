@@ -100,10 +100,11 @@ textarea::placeholder { color: #67707b; font-style: italic; }
 
 .deal-card {
   position: relative;
-  background: rgba(22, 32, 45, 0.85);
+  background: #16202d;
+  border-color: #343b45;
   border-radius: 2px;
 }
-.deal-card:first-child { border-color: #3d6382; }
+.deal-card:first-child { border-color: #343b45; }
 .deal-reference { display: inline-flex; align-items: center; border-right: 1px solid #2a475e; padding-right: 12px; }
 .property-address { line-height: 1.45; }
 

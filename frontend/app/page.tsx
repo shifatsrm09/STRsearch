@@ -598,7 +598,8 @@ export default function Home() {
                 {(recsData?.recommendations || []).map((rec) => (
                 <div
                   key={rec.deal_id}
-                  className="deal-card bg-panel rounded-xl border border-line p-6 hover:border-line-strong transition-colors space-y-4"
+                  className="deal-card bg-panel rounded-xl border p-6 space-y-4"
+                  style={{ background: "#16202d", borderColor: "#343b45" }}
                 >
                   {/* Card Header */}
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 border-b border-line pb-3">
