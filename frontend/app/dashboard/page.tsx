@@ -712,7 +712,131 @@ export default function Home() {
           }`}
         >
         <div className={`w-full max-w-[1440px] mx-auto px-6 ${(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "" : "space-y-4"}`}>
-        {loading && <div role="status" className="loading-state">Loading client workspace…</div>}
+        {loading && (
+          <div role="status" aria-label="Loading client workspace" className="w-full">
+            {(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? (
+              <div className="flex justify-center w-full">
+                <div
+                  className={`w-full ${
+                    reelViewport === "web" ? "max-w-[1100px]" : "max-w-[440px]"
+                  } h-[calc(100dvh-135px)] min-h-[440px] max-h-[820px] bg-[#16202d] border border-white/10 rounded-[2px] flex flex-col overflow-hidden`}
+                >
+                  {/* Ghost Hero */}
+                  <div className="h-48 sm:h-52 shrink-0 bg-gradient-to-b from-[#1a2940] to-[#16202d] border-b border-white/10 p-4 flex flex-col justify-between">
+                    <div className="flex justify-between items-center">
+                      <div className="flex gap-2">
+                        <div className="skeleton-bar h-5 w-20 rounded-[2px]" />
+                        <div className="skeleton-bar h-5 w-24 rounded-[2px]" />
+                      </div>
+                      <div className="skeleton-bar h-5 w-11 rounded-[2px]" />
+                    </div>
+                    <div className="flex justify-between items-end">
+                      <div className="space-y-2">
+                        <div className="skeleton-bar h-4 w-44 rounded-[2px]" />
+                        <div className="flex gap-3">
+                          <div className="skeleton-bar h-2.5 w-10 rounded-[2px]" />
+                          <div className="skeleton-bar h-2.5 w-10 rounded-[2px]" />
+                          <div className="skeleton-bar h-2.5 w-12 rounded-[2px]" />
+                        </div>
+                      </div>
+                      <div className="space-y-1.5 text-right">
+                        <div className="skeleton-bar h-2.5 w-12 ml-auto rounded-[2px]" />
+                        <div className="skeleton-bar h-4 w-20 rounded-[2px]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Ghost Body */}
+                  <div className="flex-1 p-4 space-y-4 overflow-hidden">
+                    <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3 grid grid-cols-2 gap-x-4 gap-y-3">
+                      {[0, 1, 2, 3].map((k) => (
+                        <div key={k} className="space-y-1.5">
+                          <div className="skeleton-bar h-2.5 w-20 rounded-[2px]" />
+                          <div className="skeleton-bar h-4 w-24 rounded-[2px]" />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3 grid grid-cols-2 gap-x-4">
+                      <div className="space-y-1.5">
+                        <div className="skeleton-bar h-2.5 w-24 rounded-[2px]" />
+                        <div className="skeleton-bar h-3.5 w-20 rounded-[2px]" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <div className="skeleton-bar h-2.5 w-24 rounded-[2px]" />
+                        <div className="skeleton-bar h-3.5 w-16 rounded-[2px]" />
+                      </div>
+                    </div>
+
+                    <div className="border-l-2 border-[#2f5bd8]/40 pl-3 py-0.5 space-y-2">
+                      <div className="skeleton-bar h-2.5 w-16 rounded-[2px]" />
+                      <div className="skeleton-bar h-3 w-full rounded-[2px]" />
+                      <div className="skeleton-bar h-3 w-4/5 rounded-[2px]" />
+                    </div>
+
+                    <div className="border-l-2 border-negative/30 pl-3 py-0.5 space-y-2">
+                      <div className="skeleton-bar h-2.5 w-24 rounded-[2px]" />
+                      <div className="skeleton-bar h-3 w-11/12 rounded-[2px]" />
+                    </div>
+                  </div>
+
+                  {/* Ghost Action Bar */}
+                  <div className="shrink-0 border-t border-white/10 bg-[#171a21] px-4 py-3 flex items-center justify-between">
+                    <div className="skeleton-bar h-7 w-20 rounded-[2px]" />
+                    <div className="skeleton-bar h-4 w-24 rounded-[2px]" />
+                    <div className="h-7 w-20 bg-[#2f5bd8]/35 rounded-[2px]" />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 pt-12">
+                {[0, 1, 2].map((idx) => (
+                  <div key={idx} className="bg-[#16202d] border border-white/10 rounded-[2px] p-6 space-y-4">
+                    <div className="flex justify-between items-start border-b border-white/10 pb-4">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2.5">
+                          <div className="skeleton-bar h-3.5 w-16 rounded-[2px]" />
+                          <div className="skeleton-bar h-4 w-48 rounded-[2px]" />
+                          <div className="skeleton-bar h-3 w-28 rounded-[2px]" />
+                        </div>
+                        <div className="flex gap-4">
+                          <div className="skeleton-bar h-3 w-12 rounded-[2px]" />
+                          <div className="skeleton-bar h-3 w-12 rounded-[2px]" />
+                          <div className="skeleton-bar h-3 w-14 rounded-[2px]" />
+                          <div className="skeleton-bar h-3 w-24 rounded-[2px]" />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="skeleton-bar h-8 w-8 rounded-[2px]" />
+                        <div className="skeleton-bar h-8 w-24 rounded-[2px]" />
+                        <div className="h-8 w-16 bg-[#2f5bd8]/35 rounded-[2px]" />
+                      </div>
+                    </div>
+
+                    <div className="bg-[#111923] border border-white/10 rounded-[2px] p-4 grid grid-cols-2 sm:grid-cols-6 gap-4">
+                      {[0, 1, 2, 3, 4, 5].map((k) => (
+                        <div key={k} className="space-y-1.5">
+                          <div className="skeleton-bar h-2.5 w-16 rounded-[2px]" />
+                          <div className="skeleton-bar h-4 w-20 rounded-[2px]" />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {[0, 1, 2].map((k) => (
+                        <div key={k} className="space-y-2">
+                          <div className="skeleton-bar h-2.5 w-20 rounded-[2px]" />
+                          <div className="skeleton-bar h-3 w-full rounded-[2px]" />
+                          <div className="skeleton-bar h-3 w-3/4 rounded-[2px]" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div hidden={loading} className={(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "w-full" : "space-y-4"}>
 
         {/* Inventory Status Banner (Honest Inventory Gaps) */}
