@@ -1,0 +1,37 @@
+.portfolio-drawer {
+  background: #171f2b;
+  border-bottom: 1px solid #39414c;
+  color: #e5e8ec;
+  overscroll-behavior: contain;
+}
+.portfolio-content { padding-top: 20px; padding-bottom: 32px; }
+.portfolio-toolbar { display: flex; align-items: center; justify-content: space-between; color: #a9b2be; font-size: 13px; margin-bottom: 20px; }
+.portfolio-toolbar button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; }
+.portfolio-toolbar button:hover { background: #283240; color: #f1f2f4; }
+.portfolio-content > .border-b { padding-bottom: 24px; border-color: #343e4b; gap: 24px; }
+.portfolio-drawer h2 { font-size: 28px; font-weight: 500; }
+.portfolio-drawer .money { font-size: 26px; line-height: 1.5; }
+.portfolio-drawer .text-accent { color: #c4cedb; }
+.portfolio-drawer .text-secondary { color: #a9b2be; }
+.portfolio-drawer .text-ink { color: #dde2e8; }
+.portfolio-facts { gap: 24px; padding: 8px 0; }
+.portfolio-facts > div { padding: 0; background: transparent; border: 0; border-radius: 0; }
+.portfolio-facts > div + div { padding-left: 24px; border-left: 1px solid #343e4b; }
+.portfolio-facts > div > span:first-child { display: block; margin-bottom: 12px; font-size: 13px; color: #a9b2be; }
+.portfolio-facts p { line-height: 1.7; }
+.portfolio-facts .space-y-0\.5 > div { padding: 2px 0; }
+.portfolio-drawer .evidence-panel { padding-top: 24px; margin-top: 24px; border-color: #343e4b; }
+.portfolio-drawer .evidence-panel > div:first-child { font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 500; color: #e5e8ec; margin-bottom: 16px; }
+.portfolio-drawer .evidence-panel > .grid { gap: 0 32px; }
+.portfolio-drawer .evidence-note { border-left: 0; border-top: 1px solid #303a46; padding: 16px 0; }
+.portfolio-drawer .evidence-note > div { gap: 8px; font-weight: 500; }
+.portfolio-drawer .evidence-note > div > span:last-child { color: #a9b2be; font-size: 12px; font-weight: 400; }
+.portfolio-drawer .evidence-note p { font-size: 14px; line-height: 1.65; margin-top: 8px; }
+.portfolio-drawer .evidence-note .portfolio-effect { color: #b7c3d2; font-size: 13px; font-weight: 400; }
+@media (max-width: 767px) {
+  .portfolio-content { padding: 16px 20px 24px; }
+  .portfolio-facts > div + div { padding-left: 0; padding-top: 16px; border-left: 0; border-top: 1px solid #343e4b; }
+  .portfolio-drawer .text-right { text-align: left; }
+  .portfolio-drawer h2 { font-size: 24px; }
+  .portfolio-drawer .money { font-size: 22px; }
+}

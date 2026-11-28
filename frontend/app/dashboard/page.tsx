@@ -1,5 +1,7 @@
 "use client";
 
+import "./portfolio.css";
+
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -430,8 +432,9 @@ export default function Home() {
 
         {/* Collapsible Client Portfolio Drawer inside Navbar */}
         {clientDetail && showPortfolio && (
-          <div className="absolute left-0 right-0 top-full z-50 border-b border-[#2a475e] bg-[#16202d]/95 backdrop-blur-md shadow-2xl max-h-[75vh] overflow-y-auto">
-            <div className="max-w-[1440px] mx-auto px-6 py-5 space-y-4">
+          <div role="region" aria-label="Client portfolio" className="portfolio-drawer absolute left-0 right-0 top-full z-50 max-h-[75vh] overflow-y-auto">
+            <div className="portfolio-content max-w-[1440px] mx-auto px-6 py-5 space-y-4">
+              <div className="portfolio-toolbar"><span>Client portfolio</span><button type="button" onClick={() => setShowPortfolio(false)} aria-label="Close client portfolio"><X className="w-4 h-4" /></button></div>
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line pb-3">
                     <div>
                       <div className="flex items-center gap-3 flex-wrap">
@@ -442,7 +445,7 @@ export default function Home() {
                         <span
                           className={`px-2 py-0.5 rounded-[2px] text-xs font-semibold border ${
                             clientDetail.budget_flexibility === "flexible"
-                              ? "bg-[#171a21] text-warning border-line"
+                              ? "bg-[#171a21] text-secondary border-line"
                               : "bg-raised text-secondary border-line"
                           }`}
                         >
@@ -450,22 +453,22 @@ export default function Home() {
                         </span>
                       </div>
                       <p className="text-xs text-secondary mt-1">
-                        Onboarded {clientDetail.onboarded_at || "Recent"} • {clientDetail.min_bedrooms} Bedrooms Min •{" "}
-                        {(clientDetail.down_payment_pct * 100).toFixed(0)}% Down • Co-host:{" "}
+                        Onboarded {clientDetail.onboarded_at || "Recent"} • {clientDetail.min_bedrooms} bedrooms minimum •{" "}
+                        {(clientDetail.down_payment_pct * 100).toFixed(0)}% down • Co-host:{" "}
                         {(clientDetail.cohost_fee_pct * 100).toFixed(0)}%
                       </p>
                     </div>
 
                     <div className="flex items-center gap-6 text-right">
                       <div>
-                        <div className="text-[11px] uppercase tracking-wider text-secondary font-medium">Cash budget</div>
+                        <div className="text-xs text-secondary font-medium">Cash budget</div>
                         <div className="text-xl font-medium text-white money">
                           ${clientDetail.budget.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                         </div>
                       </div>
                       {clientDetail.budget_flexibility === "flexible" && (
                         <div>
-                          <div className="text-[11px] uppercase tracking-wider text-warning font-medium">With flexibility</div>
+                          <div className="text-xs text-secondary font-medium">With flexibility</div>
                           <div className="text-xl font-medium text-white money">
                             ${(clientDetail.budget * 1.1).toLocaleString("en-US", { maximumFractionDigits: 0 })}
                           </div>
@@ -475,9 +478,9 @@ export default function Home() {
                   </div>
 
                   {/* Structured Constraints Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <div className="portfolio-facts grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                     <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
-                      <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block mb-1">
+                      <span className="font-medium text-secondary text-xs block mb-1">
                         Target markets
                       </span>
                       <span className="text-ink font-medium">
@@ -494,7 +497,7 @@ export default function Home() {
                     </div>
 
                     <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
-                      <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block mb-1">
+                      <span className="font-medium text-secondary text-xs block mb-1">
                         Preferred settings
                       </span>
                       <div className="space-y-0.5 text-ink">
@@ -503,14 +506,14 @@ export default function Home() {
                           .map(([setting, rank]) => (
                             <div key={setting} className="flex justify-between">
                               <span className="capitalize">{setting.replaceAll("_", " ")}:</span>
-                              <span className="font-medium text-white">#{rank} Choice</span>
+                              <span className="font-medium text-white">#{rank}</span>
                             </div>
                           ))}
                       </div>
                     </div>
 
                     <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
-                      <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block mb-1">
+                      <span className="font-medium text-secondary text-xs block mb-1">
                         Client notes
                       </span>
                       <p className="text-ink">
@@ -519,10 +522,10 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Evidence-Linked Preferences Panel ("What we've learned") */}
+                  {/* Evidence-Linked Preferences Panel ("What we’ve learned") */}
                   {recsData && recsData.learned_preferences.length > 0 && (
                     <div className="evidence-panel border-t border-line pt-3 space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-accent">
+                      <div className="flex items-center gap-2 text-xs font-medium text-secondary">
                         <MessageSquareQuote className="w-4 h-4 text-accent" />
                         What we’ve learned
                       </div>
@@ -531,10 +534,10 @@ export default function Home() {
                           <div key={idx} className="evidence-note text-ink space-y-1">
                             <div className="flex items-center justify-between font-semibold text-white">
                               <span className="capitalize">{lp.topic.replaceAll("_", " ")}</span>
-                              <span className="text-[11px] text-secondary">{lp.source}</span>
+                              <span className="text-xs text-secondary">{(lp.source || "Client conversation").replace(/^call_/, "Call · ").replace(/^feedback_/, "Feedback · ").replaceAll("_", " ")}</span>
                             </div>
                             <p className="text-secondary">&ldquo;{lp.quote}&rdquo;</p>
-                            <p className="text-positive font-medium">→ {lp.effect}</p>
+                            <p className="portfolio-effect">→ {lp.effect}</p>
                           </div>
                         ))}
                       </div>
