@@ -68,7 +68,7 @@ docker compose up -d
 
 ### 7. Video demonstration
 
-_Coming soon._
+[Watch the video walkthrough](https://youtu.be/XKXEsLMqN-0)
 
 ### 8. Where AI tools helped
 
