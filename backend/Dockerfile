@@ -7,14 +7,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code and seed data
-COPY app/ ./app/
-COPY tests/ ./tests/
+COPY backend/app/ ./app/
+COPY backend/tests/ ./tests/
 COPY pytest.ini .
-COPY ../data /data
+COPY data/ /data/
 
 ENV PYTHONPATH=/app
 EXPOSE 8000
