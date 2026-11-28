@@ -30,7 +30,7 @@
 ```bash
 git clone https://github.com/shifatsrm09/STRsearch.git
 cd STRsearch
-docker compose up -d
+docker compose up
 ```
 
 ### 2. How your recommendations work, and why we chose that approach
