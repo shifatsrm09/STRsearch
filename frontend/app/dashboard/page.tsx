@@ -71,6 +71,7 @@ export default function Home() {
   const [showSidebar, setShowSidebar] = useState<boolean>(true);
   const [showSettingsMenu, setShowSettingsMenu] = useState<boolean>(false);
   const [showMobileSearch, setShowMobileSearch] = useState<boolean>(false);
+  const [dismissedBanner, setDismissedBanner] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -909,9 +910,9 @@ export default function Home() {
         >
         <div className={`w-full max-w-[1440px] mx-auto px-3 sm:px-6 ${(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "h-full min-h-0 flex flex-col" : "space-y-4"}`}>
         {loading && (
-          <div role="status" aria-label="Loading client workspace" className="w-full">
+          <div role="status" aria-label="Loading client workspace" className="w-full h-full min-h-0 flex flex-col justify-center">
             {(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? (
-              <div className="flex justify-center w-full">
+              <div className="flex items-center justify-center w-full h-full min-h-0 py-2 md:py-0">
                 <div
                   className={`w-full ${
                     reelViewport === "web" ? "max-w-[1100px]" : "max-w-[440px]"
@@ -1035,32 +1036,43 @@ export default function Home() {
         )}
         <div hidden={loading} className={(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "w-full h-full min-h-0 flex flex-col" : "space-y-4"}>
 
-        {/* Inventory Status Banner (Honest Inventory Gaps) */}
-        {recsData && recsData.inventory_status !== "healthy_matches" && (
-          <div
-            className={`p-4 rounded-xl border flex items-start gap-3  ${
-              recsData.inventory_status === "inventory_gap"
-                ? "bg-panel border-line text-warning"
-                : "bg-raised border-line text-accent"
-            }`}
-          >
-            <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-warning" />
-            <div className="space-y-1">
-              <h3 className="font-medium text-sm">
-                {recsData.inventory_status === "inventory_gap" ? "No strong match in current inventory" : "Help this client choose a market"}
-              </h3>
-              <p className="text-xs leading-relaxed">{recsData.inventory_gap_reason}</p>
-              {recsData.inventory_status === "undecided_client" && (
-                <button
-                  onClick={() => setActiveTab("markets")}
-                  className="mt-2 text-xs font-semibold text-accent hover:text-accent flex items-center gap-1"
-                >
-                  Explore suitable markets <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
+        {/* Inventory Status Banner (List / non-Reels views, dismissible) */}
+        {recsData &&
+          recsData.inventory_status !== "healthy_matches" &&
+          !dismissedBanner &&
+          !(shortlistView === "reels" && (activeTab === "shortlist" || activeTab === "full_market")) && (
+            <div className="bg-[#16202d] border border-white/10 border-l-2 border-l-warning rounded-[2px] p-4 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning" strokeWidth={1.5} />
+                <div className="space-y-1">
+                  <h3 className="font-medium text-sm text-white">
+                    {recsData.inventory_status === "inventory_gap"
+                      ? "No exact match in current inventory"
+                      : "Help this client choose a market"}
+                  </h3>
+                  <p className="text-xs text-ink/90 leading-relaxed">{recsData.inventory_gap_reason}</p>
+                  {recsData.inventory_status === "undecided_client" && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("markets")}
+                      className="mt-1 text-xs font-medium text-accent hover:text-white inline-flex items-center gap-1"
+                    >
+                      <span>Explore suitable markets</span>
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDismissedBanner(true)}
+                aria-label="Dismiss banner"
+                className="text-secondary hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
             </div>
-          </div>
-        )}
+          )}
 
         {/* TAB 1 & 1B: SHORTLIST / FULL MARKET */}
         {(activeTab === "shortlist" || activeTab === "full_market") && (
@@ -1102,6 +1114,9 @@ export default function Home() {
                 onOpenFeedbackModal={handleOpenFeedback}
                 onOpenViewFeedbacks={handleOpenViewFeedbacks}
                 reelViewport={reelViewport}
+                inventoryStatus={activeTab === "shortlist" ? recsData?.inventory_status : undefined}
+                inventoryGapReason={activeTab === "shortlist" ? recsData?.inventory_gap_reason : undefined}
+                onExploreMarkets={() => setActiveTab("markets")}
               />
             ) : (
               <div className="space-y-4 pt-12">

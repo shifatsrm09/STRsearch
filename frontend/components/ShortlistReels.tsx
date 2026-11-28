@@ -15,6 +15,8 @@ import {
   MessageSquarePlus,
   MessageSquare,
   ArrowLeft,
+  AlertTriangle,
+  X,
 } from "lucide-react";
 
 interface ShortlistReelsProps {
@@ -23,6 +25,9 @@ interface ShortlistReelsProps {
   onOpenFeedbackModal: (deal: RecommendationItem, reaction: "up" | "down") => void;
   onOpenViewFeedbacks?: (deal: RecommendationItem) => void;
   reelViewport?: "mobile" | "web";
+  inventoryStatus?: string;
+  inventoryGapReason?: string | null;
+  onExploreMarkets?: () => void;
 }
 
 export function ShortlistReels({
@@ -31,6 +36,9 @@ export function ShortlistReels({
   onOpenFeedbackModal,
   onOpenViewFeedbacks,
   reelViewport = "mobile",
+  inventoryStatus,
+  inventoryGapReason,
+  onExploreMarkets,
 }: ShortlistReelsProps) {
   // Keep a stable reel queue order so swiping left/right never removes or reshuffles
   // a deal out from under the user when they scroll back up.
@@ -47,6 +55,11 @@ export function ShortlistReels({
   const [feedbackViewDealId, setFeedbackViewDealId] = useState<string | null>(null);
   const [dealFeedbackList, setDealFeedbackList] = useState<DealFeedbackEntry[]>([]);
   const [loadingDealFeedback, setLoadingDealFeedback] = useState<boolean>(false);
+  const [showIntroNotice, setShowIntroNotice] = useState<boolean>(true);
+
+  useEffect(() => {
+    setShowIntroNotice(Boolean(inventoryStatus && inventoryStatus !== "healthy_matches"));
+  }, [inventoryStatus, recommendations]);
 
   // Track exiting card (either angled sideways swipe or vertical reel scroll) and incoming entry offset
   const [exitingCard, setExitingCard] = useState<{
@@ -844,6 +857,10 @@ export function ShortlistReels({
         <div
           ref={stageRef}
           style={{
+            touchAction:
+              expandedDealId === rec?.deal_id || feedbackViewDealId === rec?.deal_id
+                ? "pan-y"
+                : "none",
             clipPath:
               exitingCard?.exitType === "scroll-up" || exitingCard?.exitType === "scroll-down"
                 ? "inset(0px -100vw 0px -100vw)"
@@ -853,6 +870,66 @@ export function ShortlistReels({
             reelViewport === "web" ? "max-w-[1100px]" : "max-w-[440px]"
           } h-full md:h-[calc(100dvh-135px)] min-h-[320px] max-h-[820px] relative transition-[max-width] duration-300 ease-out`}
         >
+        {showIntroNotice && inventoryStatus && inventoryStatus !== "healthy_matches" && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-[#0d131a]/80 backdrop-blur-sm rounded-[2px]">
+            <div
+              className={`w-full ${
+                reelViewport === "web" ? "max-w-[520px]" : "max-w-[380px]"
+              } bg-[#16202d] border border-white/10 rounded-[2px] p-6 space-y-4 shadow-2xl`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-warning shrink-0" strokeWidth={1.5} />
+                  <h4 className="text-sm font-medium text-white">
+                    {inventoryStatus === "inventory_gap"
+                      ? "No exact match in current inventory"
+                      : "Help this client choose a market"}
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowIntroNotice(false)}
+                  aria-label="Dismiss notice"
+                  className="text-secondary hover:text-white transition-colors"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.5} />
+                </button>
+              </div>
+
+              {inventoryGapReason && (
+                <p className="text-xs text-ink/90 leading-relaxed border-l-2 border-warning/70 pl-3">
+                  {inventoryGapReason}
+                </p>
+              )}
+
+              <p className="text-xs text-secondary leading-relaxed">
+                We still got you covered — take a look around and swipe or scroll through the closest deals that might interest you.
+              </p>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                {inventoryStatus === "undecided_client" && onExploreMarkets ? (
+                  <button
+                    type="button"
+                    onClick={onExploreMarkets}
+                    className="h-8 px-3 rounded-[2px] bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 text-xs font-medium text-ink hover:text-white transition-colors"
+                  >
+                    Explore markets
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowIntroNotice(false)}
+                  className="h-8 px-4 rounded-[2px] bg-[#2f5bd8] hover:bg-[#3b68e6] text-xs font-medium text-white inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <span>Browse deals</span>
+                  <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
           {/* Left Side Big Minimal-Visibility Dislike Icon (placed far left of reel) */}
           {swipeDirection === "dislike" && (
             <div
