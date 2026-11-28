@@ -46,6 +46,8 @@ button, select { cursor: pointer; }
 button, a, select, textarea { transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
 button:disabled { cursor: wait; }
 :focus-visible { outline: 2px solid #1a9fff; outline-offset: 2px; }
+input[type="search"]:focus,
+input[type="search"]:focus-visible { outline: none !important; box-shadow: none !important; }
 ::selection { background: #1a9fff; color: #ffffff; }
 svg.lucide { stroke-width: 1.75; flex-shrink: 0; }
 select, textarea { color: #c7d5e0; background: #223648; }

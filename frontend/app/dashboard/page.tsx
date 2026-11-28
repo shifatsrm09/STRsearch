@@ -42,7 +42,8 @@ import {
   Monitor,
   LayoutList,
   Settings,
-  HelpCircle
+  HelpCircle,
+  Search
 } from "lucide-react";
 import { ShortlistReels } from "../../components/ShortlistReels";
 
@@ -60,6 +61,8 @@ export default function Home() {
 
   // Exclusions filter
   const [exclusionFilter, setExclusionFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [showSearchSuggestions, setShowSearchSuggestions] = useState<boolean>(false);
   const [expandedExclusionId, setExpandedExclusionId] = useState<string | null>(null);
   const [showAllRecs, setShowAllRecs] = useState<boolean>(false);
   const [shortlistView, setShortlistView] = useState<"reels" | "list">("reels");
@@ -276,7 +279,18 @@ export default function Home() {
       }));
   })();
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const matchesSearch = (item: { deal_id: string; address?: string | null; city?: string; state?: string; market_name?: string; highlights?: string[] }) => {
+    if (!normalizedQuery) return true;
+    const haystack = [item.deal_id, item.address || "", item.city || "", item.state || "", item.market_name || "", ...(item.highlights || [])].join(" ").toLowerCase();
+    return haystack.includes(normalizedQuery);
+  };
+  const filteredShortlist = (recsData?.recommendations || []).filter(matchesSearch);
+  const filteredFullMarket = fullMarketDeals.filter(matchesSearch);
+  const searchSuggestions = normalizedQuery ? filteredFullMarket.slice(0, 6) : [];
+
   const filteredExclusions = recsData?.excluded.filter((ex) => {
+    if (!matchesSearch(ex)) return false;
     if (exclusionFilter === "all") return true;
     if (exclusionFilter === "budget") return ex.rule_broken === "budget_exceeded";
     if (exclusionFilter === "avoid") return ex.rule_broken === "avoid_market";
@@ -328,6 +342,80 @@ export default function Home() {
           </div>
 
           {/* Right Controls: Reel Viewport Toggle + Client Selector + Client Portfolio Toggle */}
+          {/* Center: Property Search Bar */}
+          <div className="flex-1 flex justify-start pl-4 pr-2 min-w-[200px]">
+            <div className="relative w-full max-w-sm">
+              <div className="h-8 w-full flex items-center gap-2 bg-[#223648] px-3 rounded-[2px] border border-line">
+                <Search className="w-3.5 h-3.5 text-secondary shrink-0" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onFocus={() => setShowSearchSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSearchSuggestions(false), 150)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSearchQuery(val);
+                    setShowSearchSuggestions(true);
+                    if (val.trim() && activeTab !== "full_market") {
+                      setActiveTab("full_market");
+                    }
+                  }}
+                  placeholder="Search properties..."
+                  aria-label="Search properties"
+                  style={{ outline: "none", boxShadow: "none" }}
+                  className="w-full bg-transparent text-xs text-white placeholder:text-secondary focus:outline-none focus-visible:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setShowSearchSuggestions(false);
+                    }}
+                    aria-label="Clear search"
+                    className="text-secondary hover:text-white"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {showSearchSuggestions && normalizedQuery && (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-[#16202d] border border-[#2a475e] rounded-[2px] shadow-2xl z-50 max-h-72 overflow-y-auto py-1">
+                  {searchSuggestions.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-secondary">No matching properties</div>
+                  ) : (
+                    searchSuggestions.map((item) => (
+                      <button
+                        key={item.deal_id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSearchQuery(item.deal_id);
+                          setShowSearchSuggestions(false);
+                        }}
+                        className="w-full text-left px-3 py-2 hover:bg-[#223648] flex items-center justify-between gap-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-white truncate">
+                            <span className="font-mono text-accent mr-1.5">{item.deal_id}</span>
+                            {item.address || `${item.city} Property`}
+                          </div>
+                          <div className="text-[11px] text-secondary truncate">
+                            {item.market_name}, {item.state}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-mono text-accent shrink-0">
+                          {item.fit_score}
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="flex items-center gap-3 flex-wrap">
             <button
               type="button"
@@ -437,7 +525,81 @@ export default function Home() {
               <div className="portfolio-toolbar"><span>Client portfolio</span><button type="button" onClick={() => setShowPortfolio(false)} aria-label="Close client portfolio"><X className="w-4 h-4" /></button></div>
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line pb-3">
                     <div>
-                      <div className="flex items-center gap-3 flex-wrap">
+                      {/* Center: Property Search Bar */}
+          <div className="flex-1 flex justify-start pl-4 pr-2 min-w-[200px]">
+            <div className="relative w-full max-w-sm">
+              <div className="h-8 w-full flex items-center gap-2 bg-[#223648] px-3 rounded-[2px] border border-line">
+                <Search className="w-3.5 h-3.5 text-secondary shrink-0" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onFocus={() => setShowSearchSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSearchSuggestions(false), 150)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSearchQuery(val);
+                    setShowSearchSuggestions(true);
+                    if (val.trim() && activeTab !== "full_market") {
+                      setActiveTab("full_market");
+                    }
+                  }}
+                  placeholder="Search properties..."
+                  aria-label="Search properties"
+                  style={{ outline: "none", boxShadow: "none" }}
+                  className="w-full bg-transparent text-xs text-white placeholder:text-secondary focus:outline-none focus-visible:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setShowSearchSuggestions(false);
+                    }}
+                    aria-label="Clear search"
+                    className="text-secondary hover:text-white"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {showSearchSuggestions && normalizedQuery && (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-[#16202d] border border-[#2a475e] rounded-[2px] shadow-2xl z-50 max-h-72 overflow-y-auto py-1">
+                  {searchSuggestions.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-secondary">No matching properties</div>
+                  ) : (
+                    searchSuggestions.map((item) => (
+                      <button
+                        key={item.deal_id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSearchQuery(item.deal_id);
+                          setShowSearchSuggestions(false);
+                        }}
+                        className="w-full text-left px-3 py-2 hover:bg-[#223648] flex items-center justify-between gap-2 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-white truncate">
+                            <span className="font-mono text-accent mr-1.5">{item.deal_id}</span>
+                            {item.address || `${item.city} Property`}
+                          </div>
+                          <div className="text-[11px] text-secondary truncate">
+                            {item.market_name}, {item.state}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-mono text-accent shrink-0">
+                          {item.fit_score}
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
                         <h2 className="text-2xl font-medium text-white">{clientDetail.name}</h2>
                         <span className="px-2 py-0.5 rounded-[2px] text-xs font-semibold bg-raised text-accent border border-line">
                           {clientDetail.main_focus.replaceAll("_", " ")}
@@ -742,11 +904,11 @@ export default function Home() {
               </button>
             </div>
 
-            {activeTab === "shortlist" && primeDeals.length === 0 && !loading && <div className="empty-state"><h4>No eligible properties</h4><p>Review exclusions or explore markets to plan your next conversation.</p></div>}
+            {activeTab === "shortlist" && filteredShortlist.length === 0 && !loading && <div className="empty-state"><h4>{searchQuery ? "No matching properties" : "No eligible properties"}</h4><p>{searchQuery ? "Try a different address, deal ID, city, or market." : "Review exclusions or explore markets to plan your next conversation."}</p></div>}
 
-            {shortlistView === "reels" && (activeTab === "full_market" ? fullMarketDeals.length > 0 : primeDeals.length > 0) ? (
+            {shortlistView === "reels" && (activeTab === "full_market" ? filteredFullMarket.length > 0 : filteredShortlist.length > 0) ? (
               <ShortlistReels
-                recommendations={activeTab === "full_market" ? fullMarketDeals : recsData?.recommendations || []}
+                recommendations={activeTab === "full_market" ? filteredFullMarket : filteredShortlist}
                 onSwipeReaction={handleQuickReaction}
                 onOpenFeedbackModal={handleOpenFeedback}
                 onOpenViewFeedbacks={handleOpenViewFeedbacks}
@@ -754,7 +916,7 @@ export default function Home() {
               />
             ) : (
               <div className="space-y-5 pt-12">
-                {(activeTab === "full_market" ? fullMarketDeals : recsData?.recommendations || []).map((rec) => (
+                {(activeTab === "full_market" ? filteredFullMarket : filteredShortlist).map((rec) => (
                 <div
                   key={rec.deal_id}
                   className="deal-card bg-panel rounded-xl border p-6 space-y-4"
