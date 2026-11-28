@@ -809,9 +809,9 @@ export function ShortlistReels({
   };
 
   return (
-    <div className="flex flex-col items-center w-full">
-      {/* Minimal Vertical Up / Counter / Down Controls on the very right */}
-      <div className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-7">
+    <div className="flex flex-col items-center justify-center w-full h-full min-h-0 py-2 md:py-0">
+      {/* Minimal Vertical Up / Counter / Down Controls on the very right (desktop/tablet) */}
+      <div className="hidden md:flex fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 flex-col items-center gap-7">
         <button
           type="button"
           disabled={activeIndex === 0}
@@ -840,7 +840,7 @@ export function ShortlistReels({
       </div>
 
       {/* Main Reels Stage — clipPath clips vertical scroll cleanly while allowing horizontal swipes all the way left/right */}
-      <div className="relative w-full flex justify-center">
+      <div className="relative w-full h-full flex items-center justify-center min-h-0">
         <div
           ref={stageRef}
           style={{
@@ -851,7 +851,7 @@ export function ShortlistReels({
           }}
           className={`w-full ${
             reelViewport === "web" ? "max-w-[1100px]" : "max-w-[440px]"
-          } h-[calc(100dvh-135px)] min-h-[440px] max-h-[820px] relative transition-[max-width] duration-300 ease-out`}
+          } h-full md:h-[calc(100dvh-135px)] min-h-[320px] max-h-[820px] relative transition-[max-width] duration-300 ease-out`}
         >
           {/* Left Side Big Minimal-Visibility Dislike Icon (placed far left of reel) */}
           {swipeDirection === "dislike" && (

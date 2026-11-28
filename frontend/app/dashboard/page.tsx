@@ -70,6 +70,13 @@ export default function Home() {
   const [showPortfolio, setShowPortfolio] = useState<boolean>(false);
   const [showSidebar, setShowSidebar] = useState<boolean>(true);
   const [showSettingsMenu, setShowSettingsMenu] = useState<boolean>(false);
+  const [showMobileSearch, setShowMobileSearch] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setShowSidebar(false);
+    }
+  }, []);
 
   // Feedback Modal State
   const [feedbackDeal, setFeedbackDeal] = useState<RecommendationItem | null>(null);
@@ -312,7 +319,113 @@ export default function Home() {
       {/* Top Header (Steam #171a21 Charcoal-Navy Bar + Integrated Navigation & Portfolio Drawer) */}
       <header className="desk-header shrink-0 bg-[#171a21] border-b border-white/10 relative z-50">
         {/* Primary Steam Navbar Row */}
-        <div className="relative z-50 bg-[#171a21] w-full px-5 md:pl-5 md:pr-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        {/* Mobile Single-Row Navbar: Hamburger + Search Left, STR Search + Icon Right */}
+        <div className="md:hidden relative z-50 bg-[#171a21] w-full px-3 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowSidebar((prev) => !prev)}
+              aria-expanded={showSidebar}
+              aria-label="Toggle navigation sidebar"
+              className="w-9 h-9 rounded-[2px] flex items-center justify-center text-ink hover:text-white hover:bg-[#1e2d3d] transition-colors"
+            >
+              <svg viewBox="0 0 20 20" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <line x1="3" y1="5" x2="17" y2="5" />
+                <line x1="3" y1="10" x2="17" y2="10" />
+                <line x1="3" y1="15" x2="17" y2="15" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileSearch((prev) => !prev)}
+              aria-expanded={showMobileSearch}
+              aria-label="Toggle property search"
+              className="w-9 h-9 rounded-[2px] bg-[#111923] border border-white/10 flex items-center justify-center text-ink hover:text-white transition-colors"
+            >
+              <Search className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+          </div>
+
+          <div className="ml-auto !w-auto flex items-center justify-end gap-2">
+            <span className="text-base font-medium text-white tracking-tight">STR Search</span>
+            <img src="/str-search-lockup.svg" alt="STR Search" className="h-8 w-auto select-none" />
+          </div>
+        </div>
+
+        {/* Mobile Expandable Search Row */}
+        {showMobileSearch && (
+          <div className="md:hidden relative z-50 bg-[#171a21] border-t border-white/10 px-3 py-2">
+            <div className="relative">
+              <div className="h-9 w-full flex items-center gap-2 bg-[#111923] px-3 rounded-[2px] border border-white/10">
+                <Search className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.5} />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onFocus={() => setShowSearchSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSearchSuggestions(false), 150)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSearchQuery(val);
+                    setShowSearchSuggestions(true);
+                    if (val.trim() && activeTab !== "full_market") {
+                      setActiveTab("full_market");
+                    }
+                  }}
+                  placeholder="Search properties..."
+                  aria-label="Search properties"
+                  style={{ outline: "none", boxShadow: "none" }}
+                  className="w-full bg-transparent text-xs text-white placeholder:text-secondary focus:outline-none focus-visible:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setShowSearchSuggestions(false);
+                    }}
+                    aria-label="Clear search"
+                    className="text-secondary hover:text-white"
+                  >
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
+                )}
+              </div>
+              {showSearchSuggestions && normalizedQuery && (
+                <div className="absolute left-0 right-0 top-full mt-1 bg-[#16202d] border border-white/10 rounded-[2px] shadow-2xl z-50 max-h-64 overflow-y-auto py-1">
+                  {searchSuggestions.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-secondary">No matching properties</div>
+                  ) : (
+                    searchSuggestions.map((item) => (
+                      <button
+                        key={item.deal_id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSearchQuery(item.deal_id);
+                          setShowSearchSuggestions(false);
+                          setShowMobileSearch(false);
+                        }}
+                        className="w-full text-left px-3 py-2 hover:bg-[#1e2d3d] flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-white truncate">
+                            <span className="font-mono text-accent mr-1.5">{item.deal_id}</span>
+                            {item.address || `${item.city} Property`}
+                          </div>
+                          <div className="text-[11px] text-secondary truncate">{item.market_name}, {item.state}</div>
+                        </div>
+                        <span className="text-[11px] font-mono text-secondary tabular-nums shrink-0">{item.fit_score}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="hidden md:flex relative z-50 bg-[#171a21] w-full px-5 pl-5 pr-6 py-3 flex-wrap items-center justify-between gap-4">
           {/* Brand + 3-Bar Sidebar Toggle */}
           <div className="flex items-center justify-between gap-3 md:w-[268px] md:pr-3">
             <div className="flex items-center gap-3">
@@ -342,7 +455,7 @@ export default function Home() {
           </div>
 
           {/* Property Search Bar */}
-          <div className="flex-1 flex justify-start pl-4 pr-2 min-w-[200px]">
+          <div className="order-3 md:order-none w-full md:w-auto md:flex-1 flex justify-start md:pl-4 md:pr-2 min-w-0">
             <div className="relative w-full max-w-md">
               <div className="h-9 w-full flex items-center gap-2 bg-[#111923] px-3.5 rounded-[2px] border border-white/10">
                 <Search className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.5} />
@@ -423,7 +536,7 @@ export default function Home() {
               aria-pressed={reelViewport === "web"}
               aria-label={reelViewport === "mobile" ? "Switch to Web View" : "Switch to Mobile View"}
               title={reelViewport === "mobile" ? "Switch to Web View (wider reels)" : "Switch to Mobile View (compact reels)"}
-              className="w-9 h-9 bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 rounded-[2px] text-ink hover:text-white flex items-center justify-center transition-colors"
+              className="hidden md:flex w-9 h-9 bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 rounded-[2px] text-ink hover:text-white items-center justify-center transition-colors"
             >
               {reelViewport === "mobile" ? (
                 <Smartphone className="w-[18px] h-[18px]" strokeWidth={1.5} />
@@ -432,7 +545,7 @@ export default function Home() {
               )}
             </button>
 
-            <div className="h-9 flex items-center gap-2 bg-[#111923] px-3 rounded-[2px] border border-white/10">
+            <div className="h-9 flex items-center gap-1.5 sm:gap-2 bg-[#111923] px-2 sm:px-3 rounded-[2px] border border-white/10 max-w-[180px] sm:max-w-none">
               <label htmlFor="client-select" className="text-[13px] text-secondary">
                 Client
               </label>
@@ -441,7 +554,7 @@ export default function Home() {
                 value={selectedClientId}
                 onChange={(e) => { setSelectedClientId(e.target.value); setShowAllRecs(false); }}
                 style={{ background: "transparent" }}
-                className="bg-transparent text-[13px] font-medium text-white border-0 pr-1 focus:outline-none"
+                className="w-full min-w-0 truncate bg-transparent text-xs sm:text-[13px] font-medium text-white border-0 pr-1 focus:outline-none"
               >
                 {clients.map((c) => (
                   <option key={c.id} value={c.id} className="bg-[#16202d] text-white">
@@ -653,13 +766,13 @@ export default function Home() {
         <aside
           aria-label="Primary views"
           aria-hidden={!showSidebar}
-          className={`shrink-0 bg-[#171a21] overflow-hidden transition-[width,height,opacity,border-color] duration-300 ease-out ${
+          className={`bg-[#171a21] overflow-y-auto md:overflow-hidden fixed inset-x-0 top-[57px] bottom-0 z-40 md:static md:shrink-0 transition-[translate,width,opacity,border-color] duration-300 ease-out ${
             showSidebar
-              ? "w-full md:w-72 border-b md:border-b-0 md:border-r border-white/10 opacity-100"
-              : "h-0 md:h-auto w-full md:w-0 border-0 opacity-0 pointer-events-none"
+              ? "translate-x-0 w-full md:w-72 md:border-r border-white/10 opacity-100 pointer-events-auto"
+              : "-translate-x-full md:translate-x-0 w-full md:w-0 border-0 opacity-0 pointer-events-none"
           }`}
         >
-          <div className="w-full md:w-72 p-4 flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible">
+          <div className="w-full md:w-72 px-4 pt-6 pb-4 md:p-4 flex flex-col gap-1">
             {[
               { id: "shortlist" as const, label: "Shortlist", icon: CheckCircle2, count: recsData?.recommendations.length || 0 },
               { id: "markets" as const, label: "Explore market", icon: Compass, count: marketGuidance?.guidance.length || 0 },
@@ -674,11 +787,16 @@ export default function Home() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`h-9 px-3 rounded-[2px] flex items-center justify-between gap-2.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    if (typeof window !== "undefined" && window.innerWidth < 768) {
+                      setShowSidebar(false);
+                    }
+                  }}
+                  className={`h-10 md:h-9 px-3 rounded-[2px] flex items-center justify-between gap-2.5 text-sm md:text-[13px] font-medium transition-colors whitespace-nowrap ${
                     isActive
-                      ? "bg-[#1e2d3d] border-b-2 md:border-b-0 md:border-l-2 border-[#2f5bd8] text-white"
-                      : "text-ink/80 hover:bg-[#1e2d3d]/60 hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
+                      ? "bg-[#1e2d3d] border-l-2 border-[#2f5bd8] text-white"
+                      : "text-ink/80 hover:bg-[#1e2d3d]/60 hover:text-white border-l-2 border-transparent"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -700,6 +818,84 @@ export default function Home() {
                 </button>
               );
             })}
+
+            {/* Mobile-only Controls inside Full-Screen Left Drawer */}
+            <div className="md:hidden mt-4 pt-4 border-t border-white/10 space-y-3">
+              <div className="space-y-1.5">
+                <label htmlFor="mobile-client-select" className="text-xs text-secondary block">
+                  Client
+                </label>
+                <div className="h-10 flex items-center bg-[#111923] px-3 rounded-[2px] border border-white/10">
+                  <select
+                    id="mobile-client-select"
+                    value={selectedClientId}
+                    onChange={(e) => {
+                      setSelectedClientId(e.target.value);
+                      setShowAllRecs(false);
+                      setShowSidebar(false);
+                    }}
+                    style={{ background: "transparent" }}
+                    className="w-full bg-transparent text-xs font-medium text-white border-0 focus:outline-none"
+                  >
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id} className="bg-[#16202d] text-white">
+                        {c.id}: {c.name} ({c.main_focus.replaceAll("_", " ")})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSidebar(false);
+                  setShowPortfolio((prev) => !prev);
+                }}
+                className="w-full h-10 px-3 rounded-[2px] bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 text-ink hover:text-white text-xs font-medium flex items-center justify-between transition-colors"
+              >
+                <span>Client portfolio</span>
+                <ChevronDown className="w-4 h-4 text-secondary" strokeWidth={1.5} />
+              </button>
+
+              <div className="pt-2 border-t border-white/10 space-y-1">
+                <span className="text-[11px] text-secondary block pb-1">Settings</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setShowSidebar(false);
+                    try {
+                      const res = await resetDatabase();
+                      const [detail, recs, guidance] = await Promise.all([
+                        getClientDetail(selectedClientId),
+                        getClientRecommendations(selectedClientId),
+                        getClientMarketGuidance(selectedClientId),
+                      ]);
+                      setClientDetail(detail);
+                      setRecsData(recs);
+                      setMarketGuidance(guidance);
+                      setToastMessage(res.message);
+                    } catch (err: unknown) {
+                      setError((err instanceof Error ? err.message : "") || "Failed to reset database");
+                    }
+                  }}
+                  className="w-full h-9 px-3 rounded-[2px] bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 text-left text-xs font-medium text-ink hover:text-white transition-colors"
+                >
+                  Reset DATABASE
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSidebar(false);
+                    setShowPortfolio(false);
+                    router.push("/");
+                  }}
+                  className="w-full h-9 px-3 rounded-[2px] bg-[#111923] hover:bg-negative/15 border border-white/10 text-left text-xs font-medium text-negative transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            </div>
           </div>
         </aside>
 
@@ -711,7 +907,7 @@ export default function Home() {
               : "overflow-y-auto py-4"
           }`}
         >
-        <div className={`w-full max-w-[1440px] mx-auto px-6 ${(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "" : "space-y-4"}`}>
+        <div className={`w-full max-w-[1440px] mx-auto px-3 sm:px-6 ${(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "h-full min-h-0 flex flex-col" : "space-y-4"}`}>
         {loading && (
           <div role="status" aria-label="Loading client workspace" className="w-full">
             {(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? (
@@ -789,7 +985,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4 pt-12">
+              <div className="space-y-4 md:pt-12">
                 {[0, 1, 2].map((idx) => (
                   <div key={idx} className="bg-[#16202d] border border-white/10 rounded-[2px] p-6 space-y-4">
                     <div className="flex justify-between items-start border-b border-white/10 pb-4">
@@ -806,7 +1002,7 @@ export default function Home() {
                           <div className="skeleton-bar h-3 w-24 rounded-[2px]" />
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="ml-auto flex items-center gap-2">
                         <div className="skeleton-bar h-8 w-8 rounded-[2px]" />
                         <div className="skeleton-bar h-8 w-24 rounded-[2px]" />
                         <div className="h-8 w-16 bg-[#2f5bd8]/35 rounded-[2px]" />
@@ -837,7 +1033,7 @@ export default function Home() {
             )}
           </div>
         )}
-        <div hidden={loading} className={(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "w-full" : "space-y-4"}>
+        <div hidden={loading} className={(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "w-full h-full min-h-0 flex flex-col" : "space-y-4"}>
 
         {/* Inventory Status Banner (Honest Inventory Gaps) */}
         {recsData && recsData.inventory_status !== "healthy_matches" && (
@@ -868,8 +1064,8 @@ export default function Home() {
 
         {/* TAB 1 & 1B: SHORTLIST / FULL MARKET */}
         {(activeTab === "shortlist" || activeTab === "full_market") && (
-          <div className="space-y-2">
-            <div className="fixed right-4 sm:right-8 top-[88px] z-30 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
+          <div className={shortlistView === "reels" ? "h-full min-h-0 flex flex-col" : "space-y-2"}>
+            <div className="hidden md:flex md:fixed md:right-8 md:top-[88px] z-30 items-center gap-1.5 text-[11px] font-medium">
               <span className="text-secondary mr-1">Viewing</span>
               <button
                 type="button"
@@ -1693,7 +1889,7 @@ export default function Home() {
                       <span className="text-xs font-semibold text-white">
                         {fb.client_name} <span className="text-secondary font-mono">({fb.client_id})</span>
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="ml-auto flex items-center gap-2">
                         <span
                           className={`px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold uppercase ${
                             fb.reaction === "up"
