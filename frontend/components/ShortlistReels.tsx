@@ -361,7 +361,15 @@ export function ShortlistReels({
         } catch {
           // Ignore
         }
-      } else if (Math.abs(dy) > 12) {
+      } else if (e.pointerType === "touch" && Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+        pointerStart.current.active = false;
+        if (dy < 0 && activeIndex < orderedDeals.length - 1) {
+          goToIndex(activeIndex + 1);
+        } else if (dy > 0 && activeIndex > 0) {
+          goToIndex(activeIndex - 1);
+        }
+        return;
+      } else if (e.pointerType !== "touch" && Math.abs(dy) > 12) {
         pointerStart.current.active = false;
         return;
       }
