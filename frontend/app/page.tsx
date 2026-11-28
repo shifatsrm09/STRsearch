@@ -6,17 +6,17 @@ import { PropertyVectorArt } from "../components/PropertyVectorArt";
 
 export default function LandingPage() {
   return (
-    <div className="h-dvh overflow-hidden flex flex-col text-ink">
+    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col text-ink">
       {/* Quiet Top Bar */}
-      <header className="shrink-0 bg-[#171a21] border-b border-black/70">
-        <div className="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <header className="shrink-0 bg-[#171a21] border-b border-white/10">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <img
               src="/str-search-lockup.svg"
               alt="STR Search"
               className="h-8 w-auto select-none"
             />
-            <span className="text-lg font-semibold text-white tracking-tight">
+            <span className="text-base sm:text-lg font-medium text-white tracking-tight">
               STR Search
             </span>
           </div>
@@ -31,39 +31,48 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Single-Screen Asymmetric Split Hero (No Scroll) */}
-      <main className="flex-1 min-h-0 flex items-center">
-        <div className="max-w-[1280px] w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* Asymmetric Split Hero (Single-screen on desktop, clean stack on mobile) */}
+      <main className="flex-1 min-h-0 flex items-center py-6 lg:py-0">
+        <div className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           {/* Left Column: Calm Copy & Primary Action */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="space-y-4">
+          <div className="lg:col-span-6 space-y-5 sm:space-y-6 text-left flex flex-col items-start">
+            <div className="space-y-3 sm:space-y-4">
               <p className="text-xs font-mono text-secondary tabular-nums">
-                Acquisitions Match Desk · 15 clients · 45 properties · 14 markets
+                15 clients · 45 properties · 14 markets
               </p>
-              <h1 className="text-3xl sm:text-4xl font-medium text-white leading-[1.15] tracking-[-0.02em]">
-                Short-term rental underwriting, matched to every client
+              <h1 className="text-2xl sm:text-4xl font-medium text-white leading-[1.15] tracking-[-0.02em]">
+                Find short-term rental properties that fit your goals, not just your budget
               </h1>
               <p className="text-sm sm:text-base text-ink/90 leading-relaxed max-w-xl">
-                Evaluate properties against client budget, target cash-on-cash return, and Year 1 tax-shield goals in one workspace. Review shortlists in Reels or List view and persist every reaction directly to PostgreSQL.
+                Tell us what you want to spend, the cash-on-cash return you&apos;re targeting, and the Year 1 tax savings you&apos;re after. We find the properties that actually fit, with every number laid out so you can buy with confidence.
               </p>
             </div>
 
             <div className="space-y-3 pt-1">
-              <div className="flex items-center gap-3 text-sm text-ink">
-                <Calculator className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.5} />
-                <span>Deterministic cash needed, debt service, and Year 1 tax-shield underwriting</span>
+              <div className="flex items-start gap-3 text-xs sm:text-sm text-ink">
+                <Calculator className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
+                <div>
+                  <span className="font-medium text-white block">Know your numbers before you buy</span>
+               
+                </div>
               </div>
-              <div className="flex items-center gap-3 text-sm text-ink">
-                <Layers className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.5} />
-                <span>Reels &amp; List deal review with transparent exclusions and market guidance</span>
+              <div className="flex items-start gap-3 text-xs sm:text-sm text-ink">
+                <Layers className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
+                <div>
+                  <span className="font-medium text-white block">Browse deals your way</span>
+              
+                </div>
               </div>
-              <div className="flex items-center gap-3 text-sm text-ink">
-                <Database className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.5} />
-                <span>Persistent Supabase PostgreSQL feedback loop that re-ranks every shortlist</span>
+              <div className="flex items-start gap-3 text-xs sm:text-sm text-ink">
+                <Database className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
+                <div>
+                  <span className="font-medium text-white block">A shortlist that learns what you like</span>
+                
+                </div>
               </div>
             </div>
 
-            <div className="pt-2 flex items-center gap-4">
+            <div className="pt-2 flex flex-wrap items-center justify-start gap-4">
               <Link
                 href="/dashboard"
                 className="h-10 px-5 bg-[#2f5bd8] hover:bg-[#3b68e6] text-white text-sm font-medium rounded-[2px] inline-flex items-center gap-2 transition-colors"
@@ -72,15 +81,15 @@ export default function LandingPage() {
                 <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
               </Link>
               <span className="text-xs text-secondary">
-                Direct workspace access · No password required
+                Direct workspace access
               </span>
             </div>
           </div>
 
-          {/* Right Column: One Rich Product Moment */}
+          {/* Right Column: One Rich Product Moment (desktop) */}
           <div className="hidden lg:block lg:col-span-6">
-            <div className="bg-[#16202d] border border-white/10 rounded-[2px] overflow-hidden shadow-2xl">
-              <div className="relative h-48 border-b border-white/10 bg-[#111923]">
+            <div className="bg-[#16202d] border border-white/10 rounded-[2px] overflow-hidden">
+              <div className="relative h-36 sm:h-48 border-b border-white/10 bg-[#111923]">
                 <PropertyVectorArt
                   setting="lake_mountain"
                   dealId="D-126"
@@ -103,9 +112,9 @@ export default function LandingPage() {
                   </span>
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#16202d] via-[#16202d]/85 to-transparent px-5 pt-8 pb-3 flex items-end justify-between">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#16202d] via-[#16202d]/85 to-transparent px-4 sm:px-5 pt-8 pb-3 flex items-end justify-between">
                   <div>
-                    <div className="text-base font-medium text-white">3094 Willow Trl</div>
+                    <div className="text-sm sm:text-base font-medium text-white">3094 Willow Trl</div>
                     <div className="text-xs text-secondary">5 bd · 4 ba · 0.5 ac</div>
                   </div>
                   <div className="text-right">
@@ -115,24 +124,24 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="p-5 space-y-4">
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3">
-                    <div className="text-[11px] text-secondary">Cash needed</div>
-                    <div className="text-sm font-mono font-medium text-white mt-1 tabular-nums">$235,295</div>
+              <div className="p-4 sm:p-5 space-y-3 sm:space-y-4">
+                <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3 grid grid-cols-3 gap-2 sm:gap-4">
+                  <div>
+                    <div className="text-[10px] sm:text-[11px] text-secondary">Cash needed</div>
+                    <div className="text-xs sm:text-sm font-mono font-medium text-white mt-0.5 tabular-nums">$235,295</div>
                   </div>
-                  <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3">
-                    <div className="text-[11px] text-secondary">Mid cash flow</div>
-                    <div className="text-sm font-mono font-medium text-accent mt-1 tabular-nums">$39,795/yr</div>
+                  <div>
+                    <div className="text-[10px] sm:text-[11px] text-secondary">Mid cash flow</div>
+                    <div className="text-xs sm:text-sm font-mono font-medium text-accent mt-0.5 tabular-nums">$39,795/yr</div>
                   </div>
-                  <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3">
-                    <div className="text-[11px] text-secondary">Mid CoC · Tax shield</div>
-                    <div className="text-sm font-mono font-medium text-positive mt-1 tabular-nums">16.9% · $68,700</div>
+                  <div>
+                    <div className="text-[10px] sm:text-[11px] text-secondary">Mid CoC</div>
+                    <div className="text-xs sm:text-sm font-mono font-medium text-positive mt-0.5 tabular-nums">16.9%</div>
                   </div>
                 </div>
 
                 <div className="border-l-2 border-[#2f5bd8] pl-3 py-0.5">
-                  <div className="text-[11px] font-medium text-accent">Why this fits</div>
+                  <div className="text-[11px] font-medium text-accent">Why it fits</div>
                   <p className="text-xs text-ink/90 mt-0.5 leading-relaxed">
                     Top cash flow candidate in Poconos. Delivers 16.9% mid CoC ($39,795/yr) on $235,295 cash needed.
                   </p>
@@ -144,10 +153,10 @@ export default function LandingPage() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="shrink-0 border-t border-white/5 bg-[#171a21]/80">
-        <div className="max-w-[1280px] mx-auto px-6 h-11 flex items-center justify-between text-xs text-secondary">
+      <footer className="shrink-0 border-t border-white/10 bg-[#171a21]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-11 flex items-center justify-between text-xs text-secondary">
           <span>STR Search Acquisitions Desk</span>
-          <span className="font-mono">FastAPI · Next.js · Supabase PostgreSQL</span>
+          <span className="font-mono hidden sm:inline">FastAPI · Next.js · Supabase PostgreSQL</span>
         </div>
       </footer>
     </div>
