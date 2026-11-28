@@ -496,11 +496,11 @@ export function ShortlistReels({
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-[10px] uppercase tracking-wider text-secondary block">
-                  Ask Price
+                <span className="text-[11px] text-secondary block">
+                  Ask price
                 </span>
-                <span className="font-mono text-sm font-semibold text-white">
-                  ${cardRec.purchase_price.toLocaleString()}
+                <span className="font-mono text-sm font-medium text-white tabular-nums">
+                  ${cardRec.purchase_price.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                 </span>
               </div>
             </div>
@@ -574,22 +574,22 @@ export function ShortlistReels({
           }
 
           const financialsBlock = (
-            <div data-reel-block className="grid grid-cols-2 gap-2">
-              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Needed</span>
-                <span className="font-mono text-base font-semibold text-white mt-0.5 block">
-                  ${cardRec.financials.cash_needed.toLocaleString()}
+            <div data-reel-block className="bg-[#111923] border border-white/10 rounded-[2px] p-3 grid grid-cols-2 gap-x-4 gap-y-3 tabular-nums">
+              <div>
+                <span className="text-secondary block text-[11px]">Cash needed</span>
+                <span className="font-mono text-sm font-medium text-white mt-0.5 block">
+                  ${Math.round(cardRec.financials.cash_needed).toLocaleString("en-US")}
                 </span>
               </div>
-              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                <span className="text-secondary uppercase tracking-wider block text-[10px]">Cash Flow (Mid)</span>
-                <span className="font-mono text-base font-semibold text-accent mt-0.5 block">
-                  ${cardRec.financials.cash_flow.mid.toLocaleString()}/yr
+              <div>
+                <span className="text-secondary block text-[11px]">Cash flow (mid)</span>
+                <span className="font-mono text-sm font-medium text-accent mt-0.5 block">
+                  ${Math.round(cardRec.financials.cash_flow.mid).toLocaleString("en-US")}/yr
                 </span>
               </div>
-              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                <span className="text-secondary uppercase tracking-wider block text-[10px]">CoC (Low / Mid / High)</span>
-                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
+              <div>
+                <span className="text-secondary block text-[11px]">CoC (low / mid / high)</span>
+                <span className="font-mono text-xs font-medium text-ink mt-0.5 block">
                   {(cardRec.financials.coc.low * 100).toFixed(1)}% /{" "}
                   <span className="text-positive">
                     {(cardRec.financials.coc.mid * 100).toFixed(1)}%
@@ -597,10 +597,10 @@ export function ShortlistReels({
                   / {(cardRec.financials.coc.high * 100).toFixed(1)}%
                 </span>
               </div>
-              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                <span className="text-secondary uppercase tracking-wider block text-[10px]">Yr 1 Tax Shield</span>
-                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                  ${cardRec.financials.est_year1_tax_savings.toLocaleString()} (
+              <div>
+                <span className="text-secondary block text-[11px]">Year 1 tax shield</span>
+                <span className="font-mono text-xs font-medium text-ink mt-0.5 block">
+                  ${Math.round(cardRec.financials.est_year1_tax_savings).toLocaleString("en-US")} (
                   {(cardRec.financials.tax_roi * 100).toFixed(1)}%)
                 </span>
               </div>
@@ -608,30 +608,30 @@ export function ShortlistReels({
           );
 
           const debtSetupBlock = (
-            <div data-reel-block className="grid grid-cols-2 gap-2">
-              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                <span className="text-secondary uppercase tracking-wider block text-[10px]">Annual Debt Svc</span>
-                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                  ${cardRec.financials.debt_service.toLocaleString()}/yr
+            <div data-reel-block className="bg-[#111923] border border-white/10 rounded-[2px] p-3 grid grid-cols-2 gap-x-4 tabular-nums">
+              <div>
+                <span className="text-secondary block text-[11px]">Annual debt service</span>
+                <span className="font-mono text-xs font-medium text-ink mt-0.5 block">
+                  ${Math.round(cardRec.financials.debt_service).toLocaleString("en-US")}/yr
                 </span>
               </div>
-              <div className="bg-[#111923] border border-line rounded-[2px] p-2.5">
-                <span className="text-secondary uppercase tracking-wider block text-[10px]">Setup (+10% buf)</span>
-                <span className="font-mono text-xs font-semibold text-ink mt-1 block">
-                  ${cardRec.financials.setup_with_buffer.toLocaleString()}
+              <div>
+                <span className="text-secondary block text-[11px]">Setup (+10% buffer)</span>
+                <span className="font-mono text-xs font-medium text-ink mt-0.5 block">
+                  ${Math.round(cardRec.financials.setup_with_buffer).toLocaleString("en-US")}
                 </span>
               </div>
             </div>
           );
 
           const planBlock = cardRec.plan_metadata?.has_alternate_plan && (
-            <div data-reel-block className="bg-raised border border-line-strong rounded-[2px] p-2.5 flex items-start gap-2">
-              <Layers className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />
+            <div data-reel-block className="bg-[#111923] border border-white/10 rounded-[2px] p-3 flex items-start gap-2.5">
+              <Layers className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" strokeWidth={1.5} />
               <div className="min-w-0">
-                <span className="font-semibold text-white block">
-                  Plan Option: {cardRec.plan_metadata.plan_type}
+                <span className="font-medium text-white block">
+                  Plan option: {cardRec.plan_metadata.plan_type}
                 </span>
-                <p className="text-ink leading-snug">
+                <p className="text-ink/90 leading-snug">
                   {cardRec.plan_metadata.plan_comparison_note}
                 </p>
               </div>
@@ -639,42 +639,42 @@ export function ShortlistReels({
           );
 
           const whyBlock = (
-            <div data-reel-block className="border-l-2 border-steam-blue pl-3 py-0.5 space-y-1">
-              <span className="font-semibold text-accent uppercase tracking-wider text-[10px] block">
-                Why this fits
+            <div data-reel-block className="border-l-2 border-[#2f5bd8] pl-3 py-0.5 space-y-1">
+              <span className="font-medium text-accent text-[11px] block">
+                Why it fits
               </span>
-              <p className="text-ink leading-relaxed">{cardRec.why_this_deal}</p>
+              <p className="text-ink/90 leading-relaxed">{cardRec.why_this_deal}</p>
             </div>
           );
 
           const compromiseBlock = (
             <div data-reel-block className="border-l-2 border-negative/70 pl-3 py-0.5 space-y-1">
-              <span className="font-semibold text-negative uppercase tracking-wider text-[10px] block">
+              <span className="font-medium text-negative text-[11px] block">
                 Known compromise
               </span>
-              <p className="text-ink leading-relaxed">{cardRec.compromise}</p>
+              <p className="text-ink/90 leading-relaxed">{cardRec.compromise}</p>
             </div>
           );
 
           const nextStepBlock = cardRec.next_step && (
-            <div data-reel-block className="bg-[#111923] border border-line rounded-[2px] p-2.5 space-y-0.5">
-              <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
-                Recommended next step
+            <div data-reel-block className="space-y-0.5 pt-0.5">
+              <span className="font-medium text-secondary block text-[11px]">
+                Next step
               </span>
-              <p className="text-ink">{cardRec.next_step}</p>
+              <p className="text-ink/90">{cardRec.next_step}</p>
             </div>
           );
 
           const highlightsBlock = cardRec.highlights.length > 0 && (
             <div data-reel-block className="space-y-1.5 pt-1">
-              <span className="font-semibold text-secondary uppercase tracking-wider block text-[10px]">
-                Property highlights
+              <span className="font-medium text-secondary block text-[11px]">
+                Highlights
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {cardRec.highlights.map((h, i) => (
                   <span
                     key={i}
-                    className="bg-raised px-2 py-0.5 rounded-[2px] text-[11px] text-accent border border-line"
+                    className="bg-[#111923] px-2 py-0.5 rounded-[2px] text-[11px] text-ink/80 border border-white/10"
                   >
                     {h}
                   </span>
@@ -684,7 +684,7 @@ export function ShortlistReels({
           );
 
           const analystNoteBlock = cardRec.analyst_notes && (
-            <p data-reel-block className="text-[11px] text-secondary italic pt-1">
+            <p data-reel-block className="text-[11px] text-secondary pt-1">
               Analyst note: {cardRec.analyst_notes}
             </p>
           );
@@ -759,9 +759,9 @@ export function ShortlistReels({
                   <button
                     type="button"
                     onClick={() => handleOpenFeedbackView(cardRec)}
-                    className="w-full py-1.5 px-3 rounded-[2px] bg-[#223648] hover:bg-raised border border-line hover:border-accent text-accent text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                    className="w-full py-1.5 px-3 rounded-[2px] bg-[#111923] hover:bg-[#223648] border border-white/10 text-ink hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
+                    <MessageSquare className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
                     View feedbacks
                   </button>
                 </div>
@@ -811,7 +811,7 @@ export function ShortlistReels({
   return (
     <div className="flex flex-col items-center w-full">
       {/* Minimal Vertical Up / Counter / Down Controls on the very right */}
-      <div className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-7">
+      <div className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-7">
         <button
           type="button"
           disabled={activeIndex === 0}

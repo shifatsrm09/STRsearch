@@ -310,18 +310,18 @@ export default function Home() {
       )}
 
       {/* Top Header (Steam #171a21 Charcoal-Navy Bar + Integrated Navigation & Portfolio Drawer) */}
-      <header className="desk-header shrink-0 bg-[#171a21] border-b border-black/70 shadow-[0_4px_16px_rgba(0,0,0,0.65)] relative z-40">
+      <header className="desk-header shrink-0 bg-[#171a21] border-b border-white/10 relative z-50">
         {/* Primary Steam Navbar Row */}
-        <div className="w-full px-5 md:pl-5 md:pr-6 py-3 flex flex-wrap items-center justify-between gap-4">
-          {/* Brand + 3-Bar Sidebar Toggle aligned inside the right wall of the w-72 (288px) sidebar */}
+        <div className="relative z-50 bg-[#171a21] w-full px-5 md:pl-5 md:pr-6 py-3 flex flex-wrap items-center justify-between gap-4">
+          {/* Brand + 3-Bar Sidebar Toggle */}
           <div className="flex items-center justify-between gap-3 md:w-[268px] md:pr-3">
             <div className="flex items-center gap-3">
               <img
                 src="/str-search-lockup.svg"
                 alt="STR Search"
-                className="h-[34px] w-auto select-none"
+                className="h-9 w-auto select-none"
               />
-              <h1 className="text-[19px] font-bold text-white uppercase tracking-wider brand">
+              <h1 className="text-lg font-medium text-white tracking-tight">
                 STR Search
               </h1>
             </div>
@@ -331,22 +331,21 @@ export default function Home() {
               aria-expanded={showSidebar}
               aria-label="Toggle navigation sidebar"
               title={showSidebar ? "Hide sidebar" : "Show sidebar"}
-              className="p-1 text-ink hover:text-white transition-colors"
+              className="w-9 h-9 rounded-[2px] flex items-center justify-center text-secondary hover:text-white hover:bg-[#1e2d3d] transition-colors"
             >
-              <svg viewBox="0 0 20 20" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                <line x1="2.5" y1="4.5" x2="17.5" y2="4.5" />
-                <line x1="2.5" y1="10" x2="17.5" y2="10" />
-                <line x1="2.5" y1="15.5" x2="17.5" y2="15.5" />
+              <svg viewBox="0 0 20 20" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <line x1="3" y1="5" x2="17" y2="5" />
+                <line x1="3" y1="10" x2="17" y2="10" />
+                <line x1="3" y1="15" x2="17" y2="15" />
               </svg>
             </button>
           </div>
 
-          {/* Right Controls: Reel Viewport Toggle + Client Selector + Client Portfolio Toggle */}
-          {/* Center: Property Search Bar */}
+          {/* Property Search Bar */}
           <div className="flex-1 flex justify-start pl-4 pr-2 min-w-[200px]">
-            <div className="relative w-full max-w-sm">
-              <div className="h-8 w-full flex items-center gap-2 bg-[#223648] px-3 rounded-[2px] border border-line">
-                <Search className="w-3.5 h-3.5 text-secondary shrink-0" />
+            <div className="relative w-full max-w-md">
+              <div className="h-9 w-full flex items-center gap-2 bg-[#111923] px-3.5 rounded-[2px] border border-white/10">
+                <Search className="w-4 h-4 text-secondary shrink-0" strokeWidth={1.5} />
                 <input
                   type="search"
                   value={searchQuery}
@@ -363,7 +362,7 @@ export default function Home() {
                   placeholder="Search properties..."
                   aria-label="Search properties"
                   style={{ outline: "none", boxShadow: "none" }}
-                  className="w-full bg-transparent text-xs text-white placeholder:text-secondary focus:outline-none focus-visible:outline-none"
+                  className="w-full bg-transparent text-[13px] text-white placeholder:text-secondary focus:outline-none focus-visible:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -375,13 +374,13 @@ export default function Home() {
                     aria-label="Clear search"
                     className="text-secondary hover:text-white"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 )}
               </div>
 
               {showSearchSuggestions && normalizedQuery && (
-                <div className="absolute left-0 right-0 top-full mt-1 bg-[#16202d] border border-[#2a475e] rounded-[2px] shadow-2xl z-50 max-h-72 overflow-y-auto py-1">
+                <div className="absolute left-0 right-0 top-full mt-1 bg-[#16202d] border border-white/10 rounded-[2px] shadow-2xl z-50 max-h-72 overflow-y-auto py-1">
                   {searchSuggestions.length === 0 ? (
                     <div className="px-3 py-2 text-xs text-secondary">No matching properties</div>
                   ) : (
@@ -394,7 +393,7 @@ export default function Home() {
                           setSearchQuery(item.deal_id);
                           setShowSearchSuggestions(false);
                         }}
-                        className="w-full text-left px-3 py-2 hover:bg-[#223648] flex items-center justify-between gap-2 transition-colors"
+                        className="w-full text-left px-3 py-2 hover:bg-[#1e2d3d] flex items-center justify-between gap-2 transition-colors"
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-medium text-white truncate">
@@ -405,7 +404,7 @@ export default function Home() {
                             {item.market_name}, {item.state}
                           </div>
                         </div>
-                        <span className="text-[11px] font-mono text-accent shrink-0">
+                        <span className="text-[11px] font-mono text-secondary tabular-nums shrink-0">
                           {item.fit_score}
                         </span>
                       </button>
@@ -416,34 +415,36 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
+          {/* Right Controls */}
+          <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
               onClick={() => setReelViewport((prev) => (prev === "mobile" ? "web" : "mobile"))}
               aria-pressed={reelViewport === "web"}
               aria-label={reelViewport === "mobile" ? "Switch to Web View" : "Switch to Mobile View"}
               title={reelViewport === "mobile" ? "Switch to Web View (wider reels)" : "Switch to Mobile View (compact reels)"}
-              className="w-8 h-8 bg-[#223648] hover:bg-raised border border-line rounded-[2px] text-white flex items-center justify-center transition-colors"
+              className="w-9 h-9 bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 rounded-[2px] text-ink hover:text-white flex items-center justify-center transition-colors"
             >
               {reelViewport === "mobile" ? (
-                <Smartphone className="w-4 h-4 text-accent" />
+                <Smartphone className="w-[18px] h-[18px]" strokeWidth={1.5} />
               ) : (
-                <Monitor className="w-4 h-4 text-accent" />
+                <Monitor className="w-[18px] h-[18px]" strokeWidth={1.5} />
               )}
             </button>
 
-            <div className="h-8 flex items-center gap-2 bg-[#223648] px-1 rounded-[2px] border border-line">
-              <label htmlFor="client-select" className="text-[11px] uppercase tracking-wider font-semibold text-secondary pl-1.5">
+            <div className="h-9 flex items-center gap-2 bg-[#111923] px-3 rounded-[2px] border border-white/10">
+              <label htmlFor="client-select" className="text-[13px] text-secondary">
                 Client
               </label>
               <select
                 id="client-select"
                 value={selectedClientId}
                 onChange={(e) => { setSelectedClientId(e.target.value); setShowAllRecs(false); }}
-                className="h-6 bg-[#171a21] text-xs font-semibold text-white border border-line rounded-[2px] px-2 focus:outline-none focus:ring-1 focus:ring-steam-blue"
+                style={{ background: "transparent" }}
+                className="bg-transparent text-[13px] font-medium text-white border-0 pr-1 focus:outline-none"
               >
                 {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
+                  <option key={c.id} value={c.id} className="bg-[#16202d] text-white">
                     {c.id}: {c.name} ({c.main_focus.replaceAll("_", " ")})
                   </option>
                 ))}
@@ -454,13 +455,14 @@ export default function Home() {
               type="button"
               onClick={() => setShowPortfolio((prev) => !prev)}
               aria-expanded={showPortfolio}
-              className="h-8 bg-[#223648] hover:bg-raised border border-line rounded-[2px] text-white flex items-center gap-2 px-3 text-xs font-semibold transition-colors"
+              className="h-9 bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 rounded-[2px] text-ink hover:text-white flex items-center gap-2 px-3.5 text-[13px] font-medium transition-colors"
             >
-              <span>Client Portfolio</span>
+              <span>Client portfolio</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-300 ${
+                className={`w-4 h-4 text-secondary transition-transform duration-300 ${
                   showPortfolio ? "rotate-180" : ""
                 }`}
+                strokeWidth={1.5}
               />
             </button>
 
@@ -471,9 +473,9 @@ export default function Home() {
                 aria-expanded={showSettingsMenu}
                 aria-label="Settings"
                 title="Settings"
-                className="w-8 h-8 bg-[#223648] hover:bg-raised border border-line rounded-[2px] text-white flex items-center justify-center transition-colors"
+                className="w-9 h-9 bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 rounded-[2px] text-ink hover:text-white flex items-center justify-center transition-colors"
               >
-                <Settings className="w-4 h-4 text-ink" />
+                <Settings className="w-[18px] h-[18px]" strokeWidth={1.5} />
               </button>
 
               {showSettingsMenu && (
@@ -519,194 +521,129 @@ export default function Home() {
         </div>
 
         {/* Collapsible Client Portfolio Drawer inside Navbar */}
-        {clientDetail && showPortfolio && (
-          <div role="region" aria-label="Client portfolio" className="portfolio-drawer absolute left-0 right-0 top-full z-50 max-h-[75vh] overflow-y-auto">
-            <div className="portfolio-content max-w-[1440px] mx-auto px-6 py-5 space-y-4">
-              <div className="portfolio-toolbar"><span>Client portfolio</span><button type="button" onClick={() => setShowPortfolio(false)} aria-label="Close client portfolio"><X className="w-4 h-4" /></button></div>
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line pb-3">
-                    <div>
-                      {/* Center: Property Search Bar */}
-          <div className="flex-1 flex justify-start pl-4 pr-2 min-w-[200px]">
-            <div className="relative w-full max-w-sm">
-              <div className="h-8 w-full flex items-center gap-2 bg-[#223648] px-3 rounded-[2px] border border-line">
-                <Search className="w-3.5 h-3.5 text-secondary shrink-0" />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onFocus={() => setShowSearchSuggestions(true)}
-                  onBlur={() => setTimeout(() => setShowSearchSuggestions(false), 150)}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSearchQuery(val);
-                    setShowSearchSuggestions(true);
-                    if (val.trim() && activeTab !== "full_market") {
-                      setActiveTab("full_market");
-                    }
-                  }}
-                  placeholder="Search properties..."
-                  aria-label="Search properties"
-                  style={{ outline: "none", boxShadow: "none" }}
-                  className="w-full bg-transparent text-xs text-white placeholder:text-secondary focus:outline-none focus-visible:outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery("");
-                      setShowSearchSuggestions(false);
-                    }}
-                    aria-label="Clear search"
-                    className="text-secondary hover:text-white"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
+        {clientDetail && (
+          <div
+            role="region"
+            aria-label="Client portfolio"
+            aria-hidden={!showPortfolio}
+            className={`portfolio-drawer absolute left-0 right-0 top-full z-40 h-[calc(100dvh-61px)] bg-[#16202d] border-b border-white/10 shadow-2xl overflow-y-auto transition-[translate,opacity] duration-700 ease-in-out ${
+              showPortfolio
+                ? "translate-y-0 opacity-100 pointer-events-auto"
+                : "-translate-y-full opacity-0 pointer-events-none"
+            }`}
+          >
+            <div className="portfolio-content max-w-[1440px] mx-auto px-6 py-5 space-y-5">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-xs text-secondary">
+                <span>Client portfolio</span>
+                <button
+                  type="button"
+                  onClick={() => setShowPortfolio(false)}
+                  aria-label="Close client portfolio"
+                  className="text-secondary hover:text-white transition-colors"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.5} />
+                </button>
               </div>
 
-              {showSearchSuggestions && normalizedQuery && (
-                <div className="absolute left-0 right-0 top-full mt-1 bg-[#16202d] border border-[#2a475e] rounded-[2px] shadow-2xl z-50 max-h-72 overflow-y-auto py-1">
-                  {searchSuggestions.length === 0 ? (
-                    <div className="px-3 py-2 text-xs text-secondary">No matching properties</div>
-                  ) : (
-                    searchSuggestions.map((item) => (
-                      <button
-                        key={item.deal_id}
-                        type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          setSearchQuery(item.deal_id);
-                          setShowSearchSuggestions(false);
-                        }}
-                        className="w-full text-left px-3 py-2 hover:bg-[#223648] flex items-center justify-between gap-2 transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-xs font-medium text-white truncate">
-                            <span className="font-mono text-accent mr-1.5">{item.deal_id}</span>
-                            {item.address || `${item.city} Property`}
-                          </div>
-                          <div className="text-[11px] text-secondary truncate">
-                            {item.market_name}, {item.state}
-                          </div>
-                        </div>
-                        <span className="text-[11px] font-mono text-accent shrink-0">
-                          {item.fit_score}
-                        </span>
-                      </button>
-                    ))
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h2 className="text-xl font-medium text-white">{clientDetail.name}</h2>
+                    <span className="px-2 py-0.5 rounded-[2px] text-[11px] font-medium bg-[#111923] text-accent border border-white/10">
+                      {clientDetail.main_focus.replaceAll("_", " ")}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-[2px] text-[11px] font-medium bg-[#111923] text-secondary border border-white/10">
+                      {clientDetail.budget_flexibility === "flexible" ? "10% budget flexibility" : "Fixed budget"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-secondary tabular-nums">
+                    Onboarded {clientDetail.onboarded_at || "Recent"} · {clientDetail.min_bedrooms} bedrooms min ·{" "}
+                    {(clientDetail.down_payment_pct * 100).toFixed(0)}% down · Co-host{" "}
+                    {(clientDetail.cohost_fee_pct * 100).toFixed(0)}%
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-6 text-right tabular-nums">
+                  <div>
+                    <div className="text-[11px] text-secondary">Cash budget</div>
+                    <div className="font-mono text-lg font-medium text-white">
+                      ${clientDetail.budget.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                    </div>
+                  </div>
+                  {clientDetail.budget_flexibility === "flexible" && (
+                    <div>
+                      <div className="text-[11px] text-secondary">With flexibility</div>
+                      <div className="font-mono text-lg font-medium text-accent">
+                        ${(clientDetail.budget * 1.1).toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                      </div>
+                    </div>
                   )}
+                </div>
+              </div>
+
+              {/* Structured Constraints Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div className="bg-[#111923] p-3.5 rounded-[2px] border border-white/10 space-y-1">
+                  <span className="font-medium text-secondary block">Target markets</span>
+                  <span className="text-ink font-medium block">
+                    {clientDetail.market_preferences.length > 0
+                      ? clientDetail.market_preferences.join(", ")
+                      : "Open to all markets"}
+                  </span>
+                  {clientDetail.avoid_markets.length > 0 && (
+                    <div className="text-negative pt-0.5">
+                      Avoids: {clientDetail.avoid_markets.join(", ")}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-[#111923] p-3.5 rounded-[2px] border border-white/10 space-y-1.5">
+                  <span className="font-medium text-secondary block">Preferred settings</span>
+                  <div className="space-y-1 text-ink tabular-nums">
+                    {Object.entries(clientDetail.setting_rank)
+                      .sort(([, a], [, b]) => a - b)
+                      .map(([setting, rank]) => (
+                        <div key={setting} className="flex justify-between">
+                          <span className="capitalize">{setting.replaceAll("_", " ")}</span>
+                          <span className="font-mono font-medium text-white">#{rank}</span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                <div className="bg-[#111923] p-3.5 rounded-[2px] border border-white/10 space-y-1">
+                  <span className="font-medium text-secondary block">Client notes</span>
+                  <p className="text-ink/90 leading-relaxed">
+                    {clientDetail.notes || "No additional onboarding notes."}
+                  </p>
+                </div>
+              </div>
+
+              {/* Evidence-Linked Preferences ("What we've learned") */}
+              {recsData && recsData.learned_preferences.length > 0 && (
+                <div className="border-t border-white/10 pt-4 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-medium text-secondary">
+                    <MessageSquareQuote className="w-4 h-4 text-accent" strokeWidth={1.5} />
+                    <span>What we&apos;ve learned</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    {recsData.learned_preferences.map((lp, idx) => (
+                      <div key={idx} className="bg-[#111923] border border-white/10 rounded-[2px] p-3.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-white capitalize">{lp.topic.replaceAll("_", " ")}</span>
+                          <span className="font-mono text-[11px] text-secondary">
+                            {(lp.source || "Client conversation").replace(/^call_/, "Call · ").replace(/^feedback_/, "Feedback · ").replaceAll("_", " ")}
+                          </span>
+                        </div>
+                        <p className="text-ink/90 leading-relaxed">&ldquo;{lp.quote}&rdquo;</p>
+                        <p className="text-[11px] text-accent">{lp.effect}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
           </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-                        <h2 className="text-2xl font-medium text-white">{clientDetail.name}</h2>
-                        <span className="px-2 py-0.5 rounded-[2px] text-xs font-semibold bg-raised text-accent border border-line">
-                          {clientDetail.main_focus.replaceAll("_", " ")}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded-[2px] text-xs font-semibold border ${
-                            clientDetail.budget_flexibility === "flexible"
-                              ? "bg-[#171a21] text-secondary border-line"
-                              : "bg-raised text-secondary border-line"
-                          }`}
-                        >
-                          {clientDetail.budget_flexibility === "flexible" ? "10% budget flexibility" : "Fixed budget"}
-                        </span>
-                      </div>
-                      <p className="text-xs text-secondary mt-1">
-                        Onboarded {clientDetail.onboarded_at || "Recent"} • {clientDetail.min_bedrooms} bedrooms minimum •{" "}
-                        {(clientDetail.down_payment_pct * 100).toFixed(0)}% down • Co-host:{" "}
-                        {(clientDetail.cohost_fee_pct * 100).toFixed(0)}%
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-6 text-right">
-                      <div>
-                        <div className="text-xs text-secondary font-medium">Cash budget</div>
-                        <div className="text-xl font-medium text-white money">
-                          ${clientDetail.budget.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                        </div>
-                      </div>
-                      {clientDetail.budget_flexibility === "flexible" && (
-                        <div>
-                          <div className="text-xs text-secondary font-medium">With flexibility</div>
-                          <div className="text-xl font-medium text-white money">
-                            ${(clientDetail.budget * 1.1).toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Structured Constraints Grid */}
-                  <div className="portfolio-facts grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                    <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
-                      <span className="font-medium text-secondary text-xs block mb-1">
-                        Target markets
-                      </span>
-                      <span className="text-ink font-medium">
-                        {clientDetail.market_preferences.length > 0
-                          ? clientDetail.market_preferences.join(", ")
-                          : "No specific market (Open to all)"}
-                      </span>
-                      {clientDetail.avoid_markets.length > 0 && (
-                        <div className="mt-1 text-negative">
-                          <span className="font-semibold">Avoids: </span>
-                          {clientDetail.avoid_markets.join(", ")}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
-                      <span className="font-medium text-secondary text-xs block mb-1">
-                        Preferred settings
-                      </span>
-                      <div className="space-y-0.5 text-ink">
-                        {Object.entries(clientDetail.setting_rank)
-                          .sort(([, a], [, b]) => a - b)
-                          .map(([setting, rank]) => (
-                            <div key={setting} className="flex justify-between">
-                              <span className="capitalize">{setting.replaceAll("_", " ")}:</span>
-                              <span className="font-medium text-white">#{rank}</span>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-
-                    <div className="bg-[#111923] p-3 rounded-[2px] border border-line">
-                      <span className="font-medium text-secondary text-xs block mb-1">
-                        Client notes
-                      </span>
-                      <p className="text-ink">
-                        &ldquo;{clientDetail.notes || "Standard profile completed."}&rdquo;
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Evidence-Linked Preferences Panel ("What we’ve learned") */}
-                  {recsData && recsData.learned_preferences.length > 0 && (
-                    <div className="evidence-panel border-t border-line pt-3 space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs font-medium text-secondary">
-                        <MessageSquareQuote className="w-4 h-4 text-accent" />
-                        What we’ve learned
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        {recsData.learned_preferences.map((lp, idx) => (
-                          <div key={idx} className="evidence-note text-ink space-y-1">
-                            <div className="flex items-center justify-between font-semibold text-white">
-                              <span className="capitalize">{lp.topic.replaceAll("_", " ")}</span>
-                              <span className="text-xs text-secondary">{(lp.source || "Client conversation").replace(/^call_/, "Call · ").replace(/^feedback_/, "Feedback · ").replaceAll("_", " ")}</span>
-                            </div>
-                            <p className="text-secondary">&ldquo;{lp.quote}&rdquo;</p>
-                            <p className="portfolio-effect">→ {lp.effect}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
         )}
       </header>
 
@@ -716,121 +653,53 @@ export default function Home() {
         <aside
           aria-label="Primary views"
           aria-hidden={!showSidebar}
-          className={`shrink-0 bg-[#171a21]/95 overflow-hidden transition-[width,height,opacity,border-color] duration-300 ease-out ${
+          className={`shrink-0 bg-[#171a21] overflow-hidden transition-[width,height,opacity,border-color] duration-300 ease-out ${
             showSidebar
-              ? "w-full md:w-72 border-b md:border-b-0 md:border-r border-[#2a475e] opacity-100"
+              ? "w-full md:w-72 border-b md:border-b-0 md:border-r border-white/10 opacity-100"
               : "h-0 md:h-auto w-full md:w-0 border-0 opacity-0 pointer-events-none"
           }`}
         >
-          <div className="w-full md:w-72 px-5 py-3 md:py-6 flex md:flex-col gap-2.5 overflow-x-auto md:overflow-x-visible">
-          <span className="hidden md:block text-xs font-semibold uppercase tracking-wider text-secondary px-3 pb-2">
-            Views
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("shortlist")}
-            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-              activeTab === "shortlist"
-                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
-                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <CheckCircle2 className={`w-5 h-5 ${activeTab === "shortlist" ? "text-accent" : "text-secondary"}`} />
-              <span>Shortlist</span>
-            </span>
-            <span className="font-mono text-[13px] text-accent">
-              {recsData?.recommendations.length || 0}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("markets")}
-            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-              activeTab === "markets"
-                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
-                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Compass className={`w-5 h-5 ${activeTab === "markets" ? "text-accent" : "text-secondary"}`} />
-              <span>Explore market</span>
-            </span>
-            <span className="font-mono text-[13px] text-accent">
-              {marketGuidance?.guidance.length || 0}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("exclusions")}
-            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-              activeTab === "exclusions"
-                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
-                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Filter className={`w-5 h-5 ${activeTab === "exclusions" ? "text-accent" : "text-secondary"}`} />
-              <span>Exclusion</span>
-            </span>
-            <span className="font-mono text-[13px] text-accent">
-              {recsData?.excluded.length || 0}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("full_market")}
-            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-              activeTab === "full_market"
-                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
-                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Building2 className={`w-5 h-5 ${activeTab === "full_market" ? "text-accent" : "text-secondary"}`} />
-              <span>Full Market</span>
-            </span>
-            <span className="font-mono text-[13px] text-accent">
-              {fullMarketDeals.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("liked")}
-            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-              activeTab === "liked"
-                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
-                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <ThumbsUp className={`w-5 h-5 ${activeTab === "liked" ? "text-accent" : "text-secondary"}`} />
-              <span>Liked</span>
-            </span>
-            <span className="font-mono text-[13px] text-accent">
-              {likedItems.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("how_it_works")}
-            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
-              activeTab === "how_it_works"
-                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
-                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <HelpCircle className={`w-5 h-5 ${activeTab === "how_it_works" ? "text-accent" : "text-secondary"}`} />
-              <span>How it works?</span>
-            </span>
-          </button>
+          <div className="w-full md:w-72 p-4 flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible">
+            {[
+              { id: "shortlist" as const, label: "Shortlist", icon: CheckCircle2, count: recsData?.recommendations.length || 0 },
+              { id: "markets" as const, label: "Explore market", icon: Compass, count: marketGuidance?.guidance.length || 0 },
+              { id: "exclusions" as const, label: "Exclusion", icon: Filter, count: recsData?.excluded.length || 0 },
+              { id: "full_market" as const, label: "Full Market", icon: Building2, count: fullMarketDeals.length },
+              { id: "liked" as const, label: "Liked", icon: ThumbsUp, count: likedItems.length },
+              { id: "how_it_works" as const, label: "How it works?", icon: HelpCircle, count: null },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`h-9 px-3 rounded-[2px] flex items-center justify-between gap-2.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
+                    isActive
+                      ? "bg-[#1e2d3d] border-b-2 md:border-b-0 md:border-l-2 border-[#2f5bd8] text-white"
+                      : "text-ink/80 hover:bg-[#1e2d3d]/60 hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon
+                      className={`w-4 h-4 ${isActive ? "text-white" : "text-secondary"}`}
+                      strokeWidth={1.5}
+                    />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.count !== null && (
+                    <span
+                      className={`font-mono text-xs tabular-nums ${
+                        isActive ? "text-ink" : "text-secondary"
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </aside>
 
@@ -915,162 +784,158 @@ export default function Home() {
                 reelViewport={reelViewport}
               />
             ) : (
-              <div className="space-y-5 pt-12">
+              <div className="space-y-4 pt-12">
                 {(activeTab === "full_market" ? filteredFullMarket : filteredShortlist).map((rec) => (
-                <div
-                  key={rec.deal_id}
-                  className="deal-card bg-panel rounded-xl border p-6 space-y-4"
-                  style={{ background: "#16202d", borderColor: "#343b45" }}
-                >
-                  {/* Card Header */}
-                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 border-b border-line pb-3">
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="deal-reference text-muted text-xs font-mono">
-                          #{rec.rank} — {rec.deal_id}
-                        </span>
-                        <span className="property-address text-ink font-medium text-lg">
-                          {rec.address}, {rec.city}, {rec.state}
-                        </span>
-                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-raised text-ink">
-                          {rec.market_name}
-                        </span>
-                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-raised text-accent capitalize">
-                          {rec.setting.replaceAll("_", " ")}
-                        </span>
-                        {rec.turnkey && (
-                          <span className="px-2 py-0.5 rounded text-xs font-semibold bg-panel text-positive border border-line">
-                            Turnkey
+                  <div
+                    key={rec.deal_id}
+                    className="bg-[#16202d] border border-white/10 rounded-[2px] p-6 space-y-4"
+                  >
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-white/10 pb-4">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className="font-mono text-xs text-accent tabular-nums">
+                            #{rec.rank} · {rec.deal_id}
                           </span>
-                        )}
+                          <h4 className="text-base font-medium text-white">
+                            {rec.address || `${rec.city} Property`}
+                          </h4>
+                          <span className="text-xs text-secondary">
+                            {rec.city}, {rec.state} · {rec.market_name}
+                          </span>
+                          {rec.turnkey && (
+                            <span className="px-2 py-0.5 rounded-[2px] bg-[#111923] border border-white/10 text-[11px] text-positive">
+                              Turnkey
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-4 text-xs text-secondary tabular-nums">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Bed className="w-4 h-4 text-secondary" strokeWidth={1.5} />
+                            {rec.bedrooms ?? "—"} bd
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Bath className="w-4 h-4 text-secondary" strokeWidth={1.5} />
+                            {rec.baths ?? "—"} ba
+                          </span>
+                          {rec.lot_acres && <span>{rec.lot_acres} ac</span>}
+                          <span>Ask ${rec.purchase_price.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-4 text-xs text-muted mt-1">
-                        <span className="flex items-center gap-1">
-                          <Bed className="w-4 h-4" /> {rec.bedrooms} Beds
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Bath className="w-4 h-4" /> {rec.baths} Baths
-                        </span>
-                        {rec.lot_acres && <span>{rec.lot_acres} Acres</span>}
-                        <span>Purchase price: ${rec.purchase_price.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <div className="text-xs text-muted font-medium">Ranking score</div>
-                        <div className="text-xl font-medium text-accent">{rec.fit_score}</div>
-                      </div>
-                      <div className="flex items-center gap-1.5 pl-2 border-l border-line">
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="text-right mr-1">
+                          <span className="text-[11px] text-secondary block">Fit score</span>
+                          <span className="font-mono text-base font-medium text-accent tabular-nums">{rec.fit_score}</span>
+                        </div>
                         <button
+                          type="button"
+                          onClick={() => handleQuickReaction(rec, "down")}
+                          className="h-8 px-2.5 rounded-[2px] bg-[#111923] hover:bg-negative/15 border border-white/10 hover:border-negative/40 text-xs font-medium text-secondary hover:text-negative inline-flex items-center gap-1.5 transition-colors"
+                          title="Dislike"
+                        >
+                          <ThumbsDown className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleOpenFeedback(rec, "up")}
-                          className="p-2 rounded-lg bg-raised hover:bg-panel text-secondary hover:text-positive transition-colors"
-                          title="Record Interested"
+                          className="h-8 px-3 rounded-[2px] bg-[#111923] hover:bg-[#223648] border border-white/10 text-xs font-medium text-ink hover:text-white inline-flex items-center gap-1.5 transition-colors"
+                          title="Add a Feedback"
                         >
-                          <ThumbsUp className="w-4 h-4" />
+                          <MessageSquareQuote className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
+                          <span>Add a Feedback</span>
                         </button>
                         <button
-                          onClick={() => handleOpenFeedback(rec, "down")}
-                          className="p-2 rounded-lg bg-raised hover:bg-panel text-secondary hover:text-negative transition-colors"
-                          title="Record Not a fit"
+                          type="button"
+                          onClick={() => handleQuickReaction(rec, "up")}
+                          className="h-8 px-3 rounded-[2px] bg-[#2f5bd8] hover:bg-[#3b68e6] text-xs font-medium text-white inline-flex items-center gap-1.5 transition-colors"
+                          title="Like"
                         >
-                          <ThumbsDown className="w-4 h-4" />
+                          <ThumbsUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          <span>Like</span>
                         </button>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Dual Plan Banner if present (e.g. D-126 vs D-116) */}
-                  {rec.plan_metadata && rec.plan_metadata.has_alternate_plan && (
-                    <div className="bg-raised/70 border border-line rounded-lg p-3 text-xs text-accent flex items-start gap-3">
-                      <Layers className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <span className="font-medium text-accent block">
-                          Renovation option · {rec.plan_metadata.plan_type}
+                    {rec.plan_metadata?.has_alternate_plan && (
+                      <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3 flex items-start gap-2.5 text-xs">
+                        <Layers className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
+                        <div>
+                          <span className="font-medium text-white block">
+                            Plan option: {rec.plan_metadata.plan_type}
+                          </span>
+                          <span className="text-ink/90">{rec.plan_metadata.plan_comparison_note}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs bg-[#111923] border border-white/10 rounded-[2px] p-4 tabular-nums">
+                      <div>
+                        <span className="text-[11px] text-secondary block">Cash needed</span>
+                        <span className="font-mono text-sm font-medium text-white mt-0.5 block">
+                          ${rec.financials.cash_needed.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                         </span>
-                        <p className="text-secondary leading-relaxed">{rec.plan_metadata.plan_comparison_note}</p>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-secondary block">Annual debt service</span>
+                        <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                          ${rec.financials.debt_service.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-secondary block">Setup (+10% buffer)</span>
+                        <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                          ${rec.financials.setup_with_buffer.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-secondary block">Cash flow (mid)</span>
+                        <span className="font-mono text-sm font-medium text-accent mt-0.5 block">
+                          ${rec.financials.cash_flow.mid.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-secondary block">CoC (low / mid / high)</span>
+                        <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                          {(rec.financials.coc.low * 100).toFixed(1)}% /{" "}
+                          <span className="text-positive">{(rec.financials.coc.mid * 100).toFixed(1)}%</span> /{" "}
+                          {(rec.financials.coc.high * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-secondary block">Year 1 tax shield</span>
+                        <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                          ${rec.financials.est_year1_tax_savings.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                        </span>
                       </div>
                     </div>
-                  )}
 
-                  {/* Financial Underwriting Grid */}
-                  <div className="financial-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 bg-canvas p-4 rounded-lg border border-line text-xs">
-                    <div>
-                      <span className="text-muted block">Cash needed</span>
-                      <span className="font-medium text-ink text-xl money">
-                        ${rec.financials.cash_needed.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                      </span>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-1">
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-medium text-positive block">Why it fits</span>
+                        <p className="text-ink/90 leading-relaxed">{rec.why_this_deal}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-medium text-warning block">The tradeoff</span>
+                        <p className="text-ink/90 leading-relaxed">{rec.compromise}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-medium text-secondary block">Next step</span>
+                        <p className="text-secondary leading-relaxed">{rec.next_step}</p>
+                      </div>
                     </div>
 
-                    <div>
-                      <span className="text-muted block">Annual debt service</span>
-                      <span className="font-semibold text-ink">
-                        ${rec.financials.debt_service.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-muted block">Setup incl. 10% buffer</span>
-                      <span className="font-semibold text-ink">
-                        ${rec.financials.setup_with_buffer.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-muted block">Annual cash flow · mid</span>
-                      <span className="font-medium text-accent text-xl money">
-                        ${rec.financials.cash_flow.mid.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-muted block">CoC · low / mid / high</span>
-                      <span className="font-medium text-ink">
-                        {(rec.financials.coc.low * 100).toFixed(1)}% /{" "}
-                        <span className="text-positive">{(rec.financials.coc.mid * 100).toFixed(1)}%</span> /{" "}
-                        {(rec.financials.coc.high * 100).toFixed(1)}%
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-muted block">Year-one tax estimate</span>
-                      <span className="font-semibold text-ink">
-                        ${rec.financials.est_year1_tax_savings.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                      </span>
-                    </div>
+                    {rec.highlights.length > 0 && (
+                      <div className="flex items-center gap-2 flex-wrap text-[11px] text-secondary pt-1">
+                        <span>Highlights:</span>
+                        {rec.highlights.map((h, i) => (
+                          <span key={i} className="bg-[#111923] px-2 py-0.5 rounded-[2px] text-ink/80 border border-white/10">
+                            {h}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-
-                  {/* Qualitative Explanations */}
-                  <div className="deal-reasons grid grid-cols-1 md:grid-cols-3 gap-4 text-sm pt-1">
-                    <div className="bg-panel/50 border border-line p-3 rounded-lg">
-                      <span className="font-medium text-positive block mb-0.5">Why it fits</span>
-                      <p className="text-ink leading-relaxed">{rec.why_this_deal}</p>
-                    </div>
-
-                    <div className="bg-panel/50 border border-line p-3 rounded-lg">
-                      <span className="font-medium text-warning block mb-0.5">The tradeoff</span>
-                      <p className="text-ink leading-relaxed">{rec.compromise}</p>
-                    </div>
-
-                    <div className="bg-raised/70 border border-line p-3 rounded-lg">
-                      <span className="font-medium text-ink block mb-0.5">Next step</span>
-                      <p className="text-secondary leading-relaxed">{rec.next_step}</p>
-                    </div>
-                  </div>
-
-                  {/* Highlights / Evidence Tags */}
-                  {rec.highlights.length > 0 && (
-                    <div className="flex items-center gap-2 flex-wrap text-xs text-secondary pt-1">
-                      <span className="font-semibold text-secondary">Highlights:</span>
-                      {rec.highlights.map((h, i) => (
-                        <span key={i} className="bg-raised px-2 py-0.5 rounded text-secondary border border-line">
-                          {h}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
+                ))}
               </div>
             )}
           </div>
@@ -1079,11 +944,11 @@ export default function Home() {
         {/* TAB 2: EXPLORE MARKETS (FOR UNDECIDED CLIENTS) */}
         {activeTab === "markets" && marketGuidance && (
           <div className="space-y-4">
-            <div>
-              <h3 className="text-base font-medium text-ink">
+            <div className="space-y-1">
+              <h3 className="text-base font-medium text-white">
                 Market guide for {marketGuidance.client_name}
               </h3>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-secondary">
                 Matches the client’s #{clientDetail?.setting_rank[marketGuidance.target_setting] || 1} setting choice (
                 {marketGuidance.target_setting.replaceAll("_", " ")}) against active inventory and financial viability.
               </p>
@@ -1093,56 +958,62 @@ export default function Home() {
               {marketGuidance.guidance.map((mg) => (
                 <div
                   key={mg.market_id}
-                  className={`bg-panel rounded-xl border p-4  space-y-3 ${
-                    mg.eligible_deal_count > 0 ? "border-line" : "border-line/60 opacity-80"
+                  className={`bg-[#16202d] border border-white/10 rounded-[2px] p-5 flex flex-col justify-between gap-4 ${
+                    mg.eligible_deal_count > 0 ? "" : "opacity-75"
                   }`}
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h4 className="font-medium text-ink text-xl money">
-                        {mg.market_name}, {mg.state}
-                      </h4>
-                      <span className="text-xs text-muted capitalize">{mg.setting.replaceAll("_", " ")}</span>
-                    </div>
-
-                    <span
-                      className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-                        mg.eligible_deal_count > 0
-                          ? "bg-panel text-positive"
-                          : "bg-raised text-secondary"
-                      }`}
-                    >
-                      {mg.eligible_deal_count} Eligible
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-secondary line-clamp-2">
-                    <span className="font-medium text-secondary">Traveler: </span>
-                    {mg.typical_traveler}
-                  </p>
-
-                  <div className="text-xs bg-canvas p-2 rounded border border-line space-y-1">
-                    <div className="flex justify-between text-secondary">
-                      <span>Annual appreciation</span>
-                      <span className="font-medium">{(mg.annual_appreciation * 100).toFixed(2)}%</span>
-                    </div>
-                    {mg.top_deal_id && (
-                      <div className="flex justify-between text-secondary">
-                        <span>Top eligible deal</span>
-                        <span className="font-medium text-accent">{mg.top_deal_id}</span>
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+                      <div>
+                        <h4 className="text-base font-medium text-white">
+                          {mg.market_name}, {mg.state}
+                        </h4>
+                        <span className="text-xs text-secondary capitalize">
+                          {mg.setting.replaceAll("_", " ")}
+                        </span>
                       </div>
-                    )}
-                  </div>
 
-                  <div className="text-xs text-ink leading-snug">
-                    <span className="font-medium text-ink block mb-0.5">Market fit</span>
-                    {mg.fit_assessment}
+                      <span
+                        className={`font-mono text-xs font-medium tabular-nums shrink-0 ${
+                          mg.eligible_deal_count > 0 ? "text-positive" : "text-muted"
+                        }`}
+                      >
+                        {mg.eligible_deal_count} eligible
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-secondary leading-relaxed">
+                      <span className="text-ink font-medium">Traveler: </span>
+                      {mg.typical_traveler}
+                    </p>
+
+                    <div className="bg-[#111923] border border-white/10 rounded-[2px] p-3 grid grid-cols-2 gap-3 text-xs tabular-nums">
+                      <div>
+                        <span className="text-[11px] text-secondary block">Appreciation</span>
+                        <span className="font-mono text-sm font-medium text-white mt-0.5 block">
+                          {(mg.annual_appreciation * 100).toFixed(2)}%
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-secondary block">Top eligible deal</span>
+                        <span className="font-mono text-sm font-medium text-accent mt-0.5 block">
+                          {mg.top_deal_id || "—"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="text-xs space-y-1">
+                      <span className="text-[11px] font-medium text-ink block">Market fit</span>
+                      <p className="text-ink/90 leading-relaxed">{mg.fit_assessment}</p>
+                    </div>
                   </div>
 
                   {mg.recommended_question && (
-                    <div className="text-xs bg-raised/70 p-3 rounded border border-line text-accent">
-                      <span className="font-medium text-accent block mb-0.5">Ask on your next call</span>
-                      &ldquo;{mg.recommended_question}&rdquo;
+                    <div className="border-l-2 border-[#2f5bd8] pl-3 py-0.5 text-xs">
+                      <span className="text-[11px] font-medium text-accent block mb-0.5">
+                        Ask on your next call
+                      </span>
+                      <p className="text-ink/90">{mg.recommended_question}</p>
                     </div>
                   )}
                 </div>
@@ -1155,23 +1026,26 @@ export default function Home() {
         {activeTab === "exclusions" && (
           <div className="space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-medium text-ink">
+              <div className="space-y-1">
+                <h3 className="text-base font-medium text-white">
                   Excluded deals ({recsData?.excluded.length} filtered out)
                 </h3>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-secondary">
                   Review the financial or client constraint behind each exclusion.
                 </p>
               </div>
 
               {/* Exclusion Filter Tabs */}
-              <div className="flex items-center gap-1.5 bg-raised p-1 rounded-lg border border-line text-xs font-semibold">
+              <div className="flex items-center gap-1 bg-[#111923] p-1 rounded-[2px] border border-white/10 text-xs font-medium">
                 {["all", "budget", "avoid", "bedrooms", "coc"].map((f) => (
                   <button
                     key={f}
+                    type="button"
                     onClick={() => setExclusionFilter(f)}
-                    className={`px-2.5 py-1 rounded capitalize transition-colors ${
-                      exclusionFilter === f ? "bg-panel text-ink " : "text-secondary hover:text-ink"
+                    className={`px-2.5 py-1 rounded-[2px] capitalize transition-colors ${
+                      exclusionFilter === f
+                        ? "bg-[#1e2d3d] text-white"
+                        : "text-secondary hover:text-white"
                     }`}
                   >
                     {f}
@@ -1181,156 +1055,163 @@ export default function Home() {
             </div>
 
             {/* Excluded List */}
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {filteredExclusions.map((ex) => {
                 const fullDeal = fullMarketDeals.find((d) => d.deal_id === ex.deal_id);
                 const isExpanded = expandedExclusionId === ex.deal_id;
                 return (
-                <div
-                  key={ex.deal_id}
-                  className={`bg-panel rounded-lg border p-4 text-xs space-y-3 ${
-                    ex.status === "needs_verification" ? "border-line bg-panel/30" : "border-line"
-                  }`}
-                >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-ink">{ex.deal_id}</span>
-                      <span className="text-secondary">
-                        {ex.address || "Address pending"}, {ex.city}, {ex.state} ({ex.market_name})
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded text-xs font-medium  ${
-                          ex.status === "needs_verification"
-                            ? "bg-panel text-warning border border-line"
-                            : "bg-panel text-negative border border-line"
-                        }`}
-                      >
-                        {ex.rule_broken.replaceAll("_", " ")}
-                      </span>
-                    </div>
-                    <p className="text-secondary">{ex.rule_explanation}</p>
-                    {ex.projected_specs && (
-                      <p className="text-warning font-medium text-xs">
-                        Listing note: {ex.projected_specs}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-4 text-right flex-shrink-0">
-                    <div>
-                      <span className="text-muted block text-xs">Purchase price</span>
-                      <span className="font-semibold text-ink">${ex.purchase_price.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
-                    </div>
-                    {ex.calculated_cash_needed && (
-                      <div>
-                        <span className="text-muted block text-xs">Cash needed</span>
-                        <span className="font-semibold text-ink">
-                          ${ex.calculated_cash_needed.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                        </span>
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setExpandedExclusionId(isExpanded ? null : ex.deal_id)}
-                      className="px-2.5 py-1.5 rounded-[2px] bg-[#223648] hover:bg-raised border border-line text-accent text-xs font-semibold inline-flex items-center gap-1 transition-colors"
-                    >
-                      <span>{isExpanded ? "Show less" : "View more"}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-                  </div>
-
-                  {isExpanded && fullDeal && (
-                    <div className="border-t border-line pt-4 space-y-4">
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-                        <div>
-                          <span className="text-muted block">Setup incl. 10% buffer</span>
-                          <span className="font-semibold text-ink">
-                            ${fullDeal.financials.setup_with_buffer.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                  <div
+                    key={ex.deal_id}
+                    className="bg-[#16202d] rounded-[2px] border border-white/10 p-5 text-xs space-y-4"
+                  >
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className="font-mono font-medium text-accent">{ex.deal_id}</span>
+                          <span className="text-white font-medium text-sm">
+                            {ex.address || "Address pending"}
+                          </span>
+                          <span className="text-secondary">
+                            {ex.city}, {ex.state} · {ex.market_name}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-[2px] text-[11px] font-medium border ${
+                              ex.status === "needs_verification"
+                                ? "bg-[#111923] text-warning border-white/10"
+                                : "bg-[#111923] text-negative border-white/10"
+                            }`}
+                          >
+                            {ex.rule_broken.replaceAll("_", " ")}
                           </span>
                         </div>
-                        <div>
-                          <span className="text-muted block">Annual cash flow · mid</span>
-                          <span className="font-medium text-accent text-base money">
-                            ${fullDeal.financials.cash_flow.mid.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-muted block">CoC · low / mid / high</span>
-                          <span className="font-medium text-ink">
-                            {(fullDeal.financials.coc.low * 100).toFixed(1)}% /{" "}
-                            <span className="text-positive">{(fullDeal.financials.coc.mid * 100).toFixed(1)}%</span> /{" "}
-                            {(fullDeal.financials.coc.high * 100).toFixed(1)}%
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-muted block">Year-one tax estimate</span>
-                          <span className="font-semibold text-ink">
-                            ${fullDeal.financials.est_year1_tax_savings.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-                          </span>
-                        </div>
+                        <p className="text-ink/85 leading-relaxed">{ex.rule_explanation}</p>
+                        {ex.projected_specs && (
+                          <p className="text-warning text-xs">
+                            Listing note: {ex.projected_specs}
+                          </p>
+                        )}
                       </div>
 
-                      <div className="deal-reasons grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                        <div className="bg-panel/50 border border-line p-3 rounded-lg">
-                          <span className="font-medium text-positive block mb-0.5">Why it fits</span>
-                          <p className="text-ink leading-relaxed">{fullDeal.why_this_deal}</p>
+                      <div className="flex items-center gap-5 text-right shrink-0 tabular-nums">
+                        <div>
+                          <span className="text-secondary block text-[11px]">Purchase price</span>
+                          <span className="font-mono text-sm font-medium text-white">
+                            ${ex.purchase_price.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                          </span>
                         </div>
-                        <div className="bg-panel/50 border border-line p-3 rounded-lg">
-                          <span className="font-medium text-warning block mb-0.5">The tradeoff</span>
-                          <p className="text-ink leading-relaxed">{fullDeal.compromise}</p>
-                        </div>
-                        <div className="bg-raised/70 border border-line p-3 rounded-lg">
-                          <span className="font-medium text-ink block mb-0.5">Next step</span>
-                          <p className="text-secondary leading-relaxed">{fullDeal.next_step}</p>
-                        </div>
-                      </div>
-
-                      {fullDeal.highlights.length > 0 && (
-                        <div className="flex items-center gap-2 flex-wrap text-xs text-secondary">
-                          <span className="font-semibold text-secondary">Highlights:</span>
-                          {fullDeal.highlights.map((h, i) => (
-                            <span key={i} className="bg-raised px-2 py-0.5 rounded text-secondary border border-line">
-                              {h}
+                        {ex.calculated_cash_needed && (
+                          <div>
+                            <span className="text-secondary block text-[11px]">Cash needed</span>
+                            <span className="font-mono text-sm font-medium text-white">
+                              ${ex.calculated_cash_needed.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                             </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {fullDeal.analyst_notes && (
-                        <p className="text-xs text-secondary italic">Analyst note: {fullDeal.analyst_notes}</p>
-                      )}
-
-                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
+                          </div>
+                        )}
                         <button
                           type="button"
-                          onClick={() => handleQuickReaction(fullDeal, "down")}
-                          className="px-3 py-1.5 rounded-[2px] bg-[#2a475e]/40 hover:bg-negative/20 border border-line hover:border-negative text-negative text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                          onClick={() => setExpandedExclusionId(isExpanded ? null : ex.deal_id)}
+                          className="h-8 px-3 rounded-[2px] bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 text-ink hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                         >
-                          <ThumbsDown className="w-3.5 h-3.5" />
-                          Dislike
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenFeedback(fullDeal, "up")}
-                          className="px-3 py-1.5 rounded-[2px] bg-[#223648] hover:bg-raised border border-line text-ink hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
-                        >
-                          <MessageSquareQuote className="w-3.5 h-3.5 text-accent" />
-                          Add a Feedback
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleQuickReaction(fullDeal, "up")}
-                          className="px-3.5 py-1.5 rounded-[2px] bg-[#2f5bd8] hover:bg-[#3b68e6] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-                        >
-                          <ThumbsUp className="w-3.5 h-3.5" />
-                          Like
+                          <span>{isExpanded ? "Show less" : "View more"}</span>
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5 text-secondary" strokeWidth={1.5} />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5 text-secondary" strokeWidth={1.5} />
+                          )}
                         </button>
                       </div>
                     </div>
-                  )}
-                </div>
+
+                    {isExpanded && fullDeal && (
+                      <div className="border-t border-white/10 pt-4 space-y-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs bg-[#111923] border border-white/10 rounded-[2px] p-4 tabular-nums">
+                          <div>
+                            <span className="text-[11px] text-secondary block">Setup (+10% buffer)</span>
+                            <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                              ${fullDeal.financials.setup_with_buffer.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[11px] text-secondary block">Cash flow (mid)</span>
+                            <span className="font-mono text-sm font-medium text-accent mt-0.5 block">
+                              ${fullDeal.financials.cash_flow.mid.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[11px] text-secondary block">CoC (low / mid / high)</span>
+                            <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                              {(fullDeal.financials.coc.low * 100).toFixed(1)}% /{" "}
+                              <span className="text-positive">{(fullDeal.financials.coc.mid * 100).toFixed(1)}%</span> /{" "}
+                              {(fullDeal.financials.coc.high * 100).toFixed(1)}%
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[11px] text-secondary block">Year 1 tax shield</span>
+                            <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                              ${fullDeal.financials.est_year1_tax_savings.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                          <div className="space-y-1">
+                            <span className="text-[11px] font-medium text-positive block">Why it fits</span>
+                            <p className="text-ink/90 leading-relaxed">{fullDeal.why_this_deal}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[11px] font-medium text-warning block">The tradeoff</span>
+                            <p className="text-ink/90 leading-relaxed">{fullDeal.compromise}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[11px] font-medium text-secondary block">Next step</span>
+                            <p className="text-secondary leading-relaxed">{fullDeal.next_step}</p>
+                          </div>
+                        </div>
+
+                        {fullDeal.highlights.length > 0 && (
+                          <div className="flex items-center gap-2 flex-wrap text-[11px] text-secondary">
+                            <span>Highlights:</span>
+                            {fullDeal.highlights.map((h, i) => (
+                              <span key={i} className="bg-[#111923] px-2 py-0.5 rounded-[2px] text-ink/80 border border-white/10">
+                                {h}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {fullDeal.analyst_notes && (
+                          <p className="text-xs text-secondary">Analyst note: {fullDeal.analyst_notes}</p>
+                        )}
+
+                        <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+                          <button
+                            type="button"
+                            onClick={() => handleQuickReaction(fullDeal, "down")}
+                            className="h-8 px-3 rounded-[2px] bg-[#111923] hover:bg-negative/15 border border-white/10 hover:border-negative/40 text-secondary hover:text-negative text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                          >
+                            <ThumbsDown className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>Dislike</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenFeedback(fullDeal, "up")}
+                            className="h-8 px-3 rounded-[2px] bg-[#111923] hover:bg-[#1e2d3d] border border-white/10 text-ink hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                          >
+                            <MessageSquareQuote className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
+                            <span>Add a Feedback</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleQuickReaction(fullDeal, "up")}
+                            className="h-8 px-3.5 rounded-[2px] bg-[#2f5bd8] hover:bg-[#3b68e6] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                          >
+                            <ThumbsUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>Like</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -1355,69 +1236,136 @@ export default function Home() {
                 <p>Swipe right or click Like on any property in the Shortlist.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="space-y-4">
                 {likedItems.map(({ feedback, rec, excluded }) => {
-                  const title =
-                    rec?.address || excluded?.address || `Deal ${feedback.deal_id}`;
-                  const location = rec
-                    ? `${rec.city}, ${rec.state} (${rec.market_name})`
-                    : excluded
-                    ? `${excluded.city}, ${excluded.state} (${excluded.market_name})`
-                    : "";
-
+                  const deal = rec || fullMarketDeals.find((d) => d.deal_id === feedback.deal_id);
+                  if (!deal) return null;
                   return (
                     <div
                       key={feedback.deal_id}
-                      className="bg-panel border border-line rounded-[2px] p-4 space-y-3 text-xs"
+                      className="bg-[#16202d] border border-white/10 rounded-[2px] p-6 space-y-4"
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono font-semibold text-accent">
-                              {feedback.deal_id}
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-white/10 pb-4">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span className="font-mono text-xs text-accent tabular-nums">
+                              #{deal.rank} · {deal.deal_id}
                             </span>
-                            {rec && (
-                              <span className="px-1.5 py-0.5 rounded-[2px] bg-[#1a9fff]/20 border border-steam-blue/50 font-mono text-[10px] text-white">
-                                #{rec.rank} · Fit {rec.fit_score}
-                              </span>
-                            )}
+                            <h4 className="text-base font-medium text-white">
+                              {deal.address || `${deal.city} Property`}
+                            </h4>
+                            <span className="text-xs text-secondary">
+                              {deal.city}, {deal.state} · {deal.market_name}
+                            </span>
                             {excluded && (
-                              <span className="px-1.5 py-0.5 rounded-[2px] bg-negative/15 border border-negative/40 text-[10px] text-negative">
-                                Excluded ({excluded.rule_broken.replaceAll("_", " ")})
+                              <span className="px-2 py-0.5 rounded-[2px] bg-negative/10 border border-negative/30 text-[11px] text-negative">
+                                Excluded: {excluded.rule_broken.replaceAll("_", " ")}
                               </span>
                             )}
                           </div>
-                          <h4 className="text-sm font-medium text-white mt-1">{title}</h4>
-                          {location && <p className="text-secondary text-[11px]">{location}</p>}
+                          <div className="flex items-center gap-4 text-xs text-secondary tabular-nums">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Bed className="w-4 h-4 text-secondary" strokeWidth={1.5} />
+                              {deal.bedrooms ?? "—"} bd
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <Bath className="w-4 h-4 text-secondary" strokeWidth={1.5} />
+                              {deal.baths ?? "—"} ba
+                            </span>
+                            {deal.lot_acres && <span>{deal.lot_acres} ac</span>}
+                            <span>Ask ${deal.purchase_price.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
+                          </div>
                         </div>
-                        {feedback.created_at && (
-                          <span className="text-[10px] font-mono text-muted shrink-0">
-                            {feedback.created_at}
-                          </span>
-                        )}
+
+                        <div className="flex items-center gap-4 shrink-0">
+                          <div className="text-right">
+                            <span className="text-[11px] text-secondary block">Fit score</span>
+                            <span className="font-mono text-base font-medium text-accent tabular-nums">{deal.fit_score}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleQuickReaction(deal, "down")}
+                            className="h-8 px-3 rounded-[2px] bg-[#111923] hover:bg-negative/15 border border-white/10 hover:border-negative/40 text-xs font-medium text-secondary hover:text-negative inline-flex items-center gap-1.5 transition-colors"
+                            title="Remove from Liked"
+                          >
+                            <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>Remove</span>
+                          </button>
+                        </div>
                       </div>
 
-                      {rec && (
-                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-line/60">
-                          <div>
-                            <span className="text-[10px] text-secondary block">Cash needed</span>
-                            <span className="font-mono font-semibold text-white">
-                              ${rec.financials.cash_needed.toLocaleString()}
-                            </span>
-                          </div>
-                          <div>
-                            <span className="text-[10px] text-secondary block">Mid CoC</span>
-                            <span className="font-mono font-semibold text-positive">
-                              {(rec.financials.coc.mid * 100).toFixed(1)}%
-                            </span>
-                          </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs bg-[#111923] border border-white/10 rounded-[2px] p-4 tabular-nums">
+                        <div>
+                          <span className="text-[11px] text-secondary block">Cash needed</span>
+                          <span className="font-mono text-sm font-medium text-white mt-0.5 block">
+                            ${deal.financials.cash_needed.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-secondary block">Annual debt service</span>
+                          <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                            ${deal.financials.debt_service.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-secondary block">Setup (+10% buffer)</span>
+                          <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                            ${deal.financials.setup_with_buffer.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-secondary block">Cash flow (mid)</span>
+                          <span className="font-mono text-sm font-medium text-accent mt-0.5 block">
+                            ${deal.financials.cash_flow.mid.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-secondary block">CoC (low / mid / high)</span>
+                          <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                            {(deal.financials.coc.low * 100).toFixed(1)}% /{" "}
+                            <span className="text-positive">{(deal.financials.coc.mid * 100).toFixed(1)}%</span> /{" "}
+                            {(deal.financials.coc.high * 100).toFixed(1)}%
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-secondary block">Year 1 tax shield</span>
+                          <span className="font-mono text-sm font-medium text-ink mt-0.5 block">
+                            ${deal.financials.est_year1_tax_savings.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                          </span>
+                        </div>
+                      </div>
+
+                      {feedback.comment && (
+                        <div className="border-l-2 border-[#2f5bd8] pl-3 py-0.5 text-xs text-ink">
+                          <span className="text-secondary mr-1.5">Client note:</span>
+                          {feedback.comment}
                         </div>
                       )}
 
-                      {feedback.comment && (
-                        <p className="text-ink italic text-[11px] border-l-2 border-steam-blue pl-2">
-                          &ldquo;{feedback.comment}&rdquo;
-                        </p>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-1">
+                        <div className="space-y-1">
+                          <span className="text-[11px] font-medium text-positive block">Why it fits</span>
+                          <p className="text-ink/90 leading-relaxed">{deal.why_this_deal}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-[11px] font-medium text-warning block">The tradeoff</span>
+                          <p className="text-ink/90 leading-relaxed">{deal.compromise}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-[11px] font-medium text-secondary block">Next step</span>
+                          <p className="text-secondary leading-relaxed">{deal.next_step}</p>
+                        </div>
+                      </div>
+
+                      {deal.highlights.length > 0 && (
+                        <div className="flex items-center gap-2 flex-wrap text-[11px] text-secondary pt-1">
+                          <span>Highlights:</span>
+                          {deal.highlights.map((h, i) => (
+                            <span key={i} className="bg-[#111923] px-2 py-0.5 rounded-[2px] text-ink/80 border border-white/10">
+                              {h}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </div>
                   );
@@ -1429,122 +1377,146 @@ export default function Home() {
         {/* TAB 5: HOW IT WORKS? (PART A & PART B) */}
         {activeTab === "how_it_works" && (
           <div className="space-y-4">
-          <div className="bg-panel border border-line rounded-[2px] p-6 space-y-5">
-            <div className="border-b border-line pb-4 space-y-1">
-              <h2 className="text-base font-semibold text-white">
-                How Part A Underwriting Works
-              </h2>
-              <p className="text-xs text-secondary">
-                Deterministic formulas used in <span className="font-mono text-ink">deal_math.py</span> for every client–property pair.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  1. Setup &amp; Cash Needed
-                </h3>
-                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
-                  <div>Setup (+10% buf) = sum(setup_items) × 1.10</div>
-                  <div>Cash Needed = (Price × Down Payment %) + (Price × Closing Cost %) + Setup (+10% buf)</div>
-                </div>
+            {/* Part A */}
+            <div className="bg-[#16202d] border border-white/10 rounded-[2px] p-6 space-y-5">
+              <div className="border-b border-white/10 pb-4 space-y-1">
+                <h2 className="text-base font-medium text-white">
+                  Part A: Underwriting formulas
+                </h2>
                 <p className="text-xs text-secondary">
-                  Includes a 10% buffer on all setup/renovation items plus client down payment and deal closing costs.
+                  Client-specific financing and return math computed for every property.
                 </p>
               </div>
 
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  2. Loan &amp; Annual Debt Service
-                </h3>
-                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
-                  <div>Loan Amount = Price × (1 - Down Payment %)</div>
-                  <div>r = Annual Rate / 12, n = 360 months (30 yr)</div>
-                  <div>Monthly Pmt = Loan × [r(1 + r)^n] / [(1 + r)^n - 1]</div>
-                  <div>Annual Debt Service = Monthly Pmt × 12</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-[#111923] border border-white/10 rounded-[2px] p-4 space-y-2">
+                  <div className="text-xs font-medium text-accent">1. Setup and cash needed</div>
+                  <div className="font-mono text-xs text-white tabular-nums space-y-1">
+                    <div>Setup buffer = Total setup items × 1.10</div>
+                    <div>Cash needed = Down payment + Closing costs + Setup buffer</div>
+                  </div>
+                  <p className="text-[11px] text-secondary">
+                    Adds a 10% overrun buffer to all planned renovations and furnishings.
+                  </p>
                 </div>
-                <p className="text-xs text-secondary">
-                  Fixed-rate 30-year amortizing mortgage with 12 monthly payments per year.
-                </p>
-              </div>
 
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  3. Cash Flow &amp; Cash-on-Cash (Low / Mid / High)
-                </h3>
-                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
-                  <div>Cash Flow = Revenue - Annual OpEx - (Revenue × Cohost Fee %) - Annual Debt Service</div>
-                  <div>CoC = Cash Flow / Cash Needed</div>
+                <div className="bg-[#111923] border border-white/10 rounded-[2px] p-4 space-y-2">
+                  <div className="text-xs font-medium text-accent">2. Loan and annual debt service</div>
+                  <div className="font-mono text-xs text-white tabular-nums space-y-1">
+                    <div>Loan = Price × (1 − Down payment %)</div>
+                    <div>Annual debt = 12 × Monthly payment (30-yr fixed)</div>
+                  </div>
+                  <p className="text-[11px] text-secondary">
+                    Standard 30-year fixed monthly amortization at the deal interest rate.
+                  </p>
                 </div>
-                <p className="text-xs text-secondary">
-                  Computed independently for Low, Mid, and High revenue scenarios.
-                </p>
-              </div>
 
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  4. Year 1 Tax Shield &amp; Tax ROI
-                </h3>
-                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
-                  <div>Tax ROI = Est. Year 1 Tax Savings / Cash Needed</div>
+                <div className="bg-[#111923] border border-white/10 rounded-[2px] p-4 space-y-2">
+                  <div className="text-xs font-medium text-accent">3. Cash flow and cash-on-cash</div>
+                  <div className="font-mono text-xs text-white tabular-nums space-y-1">
+                    <div>Cash flow = Revenue − OpEx − Cohost fee − Debt service</div>
+                    <div>CoC = Cash flow / Cash needed</div>
+                  </div>
+                  <p className="text-[11px] text-secondary">
+                    Evaluated independently across low, mid, and high revenue cases.
+                  </p>
                 </div>
-                <p className="text-xs text-secondary">
-                  Measures Year 1 depreciation/tax-shield benefit relative to upfront cash invested.
-                </p>
+
+                <div className="bg-[#111923] border border-white/10 rounded-[2px] p-4 space-y-2">
+                  <div className="text-xs font-medium text-accent">4. Year 1 tax shield and tax ROI</div>
+                  <div className="font-mono text-xs text-white tabular-nums space-y-1">
+                    <div>Tax ROI = Est. Year 1 tax savings / Cash needed</div>
+                  </div>
+                  <p className="text-[11px] text-secondary">
+                    Measures first-year tax-shield benefit relative to upfront cash invested.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="bg-panel border border-line rounded-[2px] p-6 space-y-5 mt-4">
-            <div className="border-b border-line pb-4 space-y-1">
-              <h2 className="text-base font-semibold text-white">
-                How Part B Eligibility &amp; Ranking Works
-              </h2>
-              <p className="text-xs text-secondary">
-                Deterministic filtering (<span className="font-mono text-ink">filtering.py</span>) and fit scoring (<span className="font-mono text-ink">ranking.py</span>) across all 45 properties.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  1. Eligibility Gates (Hard Exclusions)
-                </h3>
-                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
-                  <div>Budget: purchase_price ≤ client.budget (+ flexibility)</div>
-                  <div>Market: deal market/state ∉ client.avoid_markets</div>
-                  <div>Bedrooms: deal.bedrooms ≥ client.min_bedrooms (must be verified)</div>
-                  <div>Cash-flow floor: mid cash_flow &amp; mid CoC must meet focus minimum</div>
-                </div>
+            {/* Part B */}
+            <div className="bg-[#16202d] border border-white/10 rounded-[2px] p-6 space-y-5">
+              <div className="border-b border-white/10 pb-4 space-y-2">
+                <h2 className="text-base font-medium text-white">
+                  Part B: Eligibility gates and fit ranking
+                </h2>
                 <p className="text-xs text-secondary">
-                  Any property failing a gate is moved to the Exclusion tab with the exact rule broken.
+                  Hard exclusions filter out non-viable deals first; remaining properties are scored and ranked from 10.0 to 99.0.
                 </p>
+                <div className="bg-[#111923] border border-white/10 rounded-[2px] px-3.5 py-2 font-mono text-xs text-white tabular-nums">
+                  Fit score = clamp(Base score + Market &amp; setting match + Feedback &amp; call signals, 10.0, 99.0)
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  2. Fit Score Formula (10.0 – 99.0)
-                </h3>
-                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
-                  <div>Fit Score = clamp(Base Score + Preference Match + Signal Score, 10.0, 99.0)</div>
-                  <div>Base Score (10–50 pts):</div>
-                  <div>  • cash_flow: (0.6 × CoC_mid + 0.4 × CoC_low) × 200</div>
-                  <div>  • tax_savings: Tax ROI × 100</div>
-                  <div>  • appreciation: annual_appreciation × 800</div>
-                  <div>  • lifestyle: setting_rank (30/18/5) + turnkey (15)</div>
-                  <div>Preference Match (0–30 pts): +15 preferred market, +15/+8 setting rank</div>
-                  <div>Signal Score:</div>
-                  <div>  • Past reactions: +20 Liked, -20 Disliked (-5 if timing-only objection)</div>
-                  <div>  • Dynamic mining (wow_factors + call_summaries + comments): +5/match (max +15), -6 negative</div>
-                  <div>  • Low-reno / turnkey alignment: +8 turnkey, -6 heavy dated setup</div>
-                  <div>  • Comps &amp; analyst notes: +4 conservative vs comps, +3 price drop / existing STR</div>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                {/* Left: Hard Eligibility Gates Table */}
+                <div className="lg:col-span-5 bg-[#111923] border border-white/10 rounded-[2px] overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-white/10 text-xs font-medium text-accent">
+                    1. Hard eligibility gates
+                  </div>
+                  <div className="divide-y divide-white/10 text-xs">
+                    <div className="px-4 py-2.5 flex justify-between gap-4">
+                      <span className="text-white font-medium shrink-0">Budget</span>
+                      <span className="text-secondary text-right">Cash needed ≤ budget (+10% if flexible)</span>
+                    </div>
+                    <div className="px-4 py-2.5 flex justify-between gap-4">
+                      <span className="text-white font-medium shrink-0">Market</span>
+                      <span className="text-secondary text-right">Not in client avoided markets</span>
+                    </div>
+                    <div className="px-4 py-2.5 flex justify-between gap-4">
+                      <span className="text-white font-medium shrink-0">Bedrooms</span>
+                      <span className="text-secondary text-right">Verified bedrooms ≥ client minimum</span>
+                    </div>
+                    <div className="px-4 py-2.5 flex justify-between gap-4">
+                      <span className="text-white font-medium shrink-0">Return floor</span>
+                      <span className="text-secondary text-right">Low CoC ≥ 3.0% (or ≥ $0 for lifestyle)</span>
+                    </div>
+                  </div>
                 </div>
-                <p className="text-xs text-secondary">
-                  Signals are extracted dynamically from client notes, call summaries, live feedback comments, comps, and analyst notes, re-ranking every shortlist in real time.
-                </p>
+
+                {/* Right: Fit Score Breakdown Table */}
+                <div className="lg:col-span-7 bg-[#111923] border border-white/10 rounded-[2px] overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+                    <span className="text-xs font-medium text-accent">2. Fit score components (10.0 – 99.0)</span>
+                    <span className="text-[11px] font-mono text-secondary tabular-nums">Points</span>
+                  </div>
+                  <div className="divide-y divide-white/10 text-xs">
+                    <div className="px-4 py-2.5 flex items-start justify-between gap-4">
+                      <div>
+                        <div className="text-white font-medium">Primary focus</div>
+                        <div className="text-secondary mt-0.5 space-y-0.5 font-mono text-[11px]">
+                          <div>cash_flow: (0.6 × CoC_mid + 0.4 × CoC_low) × 200</div>
+                          <div>tax_savings: Tax ROI × 100 · appreciation: Rate × 800</div>
+                          <div>lifestyle: Setting rank (30 / 18 / 5) + Turnkey (15)</div>
+                        </div>
+                      </div>
+                      <span className="font-mono text-ink shrink-0 tabular-nums">10–50</span>
+                    </div>
+                    <div className="px-4 py-2.5 flex items-start justify-between gap-4">
+                      <div>
+                        <div className="text-white font-medium">Market and setting match</div>
+                        <div className="text-secondary">Preferred market (+15) and top setting ranks (+15 / +8)</div>
+                      </div>
+                      <span className="font-mono text-ink shrink-0 tabular-nums">0–30</span>
+                    </div>
+                    <div className="px-4 py-2.5 flex items-start justify-between gap-4">
+                      <div>
+                        <div className="text-white font-medium">Feedback and call insights</div>
+                        <div className="text-secondary">Likes (+20), dislikes (−20 or −5 timing), and keyword matches from notes</div>
+                      </div>
+                      <span className="font-mono text-ink shrink-0 tabular-nums">±20</span>
+                    </div>
+                    <div className="px-4 py-2.5 flex items-start justify-between gap-4">
+                      <div>
+                        <div className="text-white font-medium">Renovation, comps, and notes</div>
+                        <div className="text-secondary">Turnkey fit (+8), conservative vs comps (+4), price drops (+3)</div>
+                      </div>
+                      <span className="font-mono text-ink shrink-0 tabular-nums">−6 to +15</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
           </div>
         )}
         </div>
