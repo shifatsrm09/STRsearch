@@ -188,3 +188,35 @@ class DataStore:
 
         self.feedback.append(new_fb)
         return new_fb
+
+    def reset_feedback(self) -> int:
+        """
+        Resets feedback back to the original data/feedback.json seed rows,
+        updating both Supabase/PostgreSQL (if configured) and in-memory state.
+        """
+        feedback_path = DATA_DIR / "feedback.json"
+        seed_rows: List[Feedback] = []
+        if feedback_path.exists():
+            with open(feedback_path, "r", encoding="utf-8") as f:
+                raw_fb = json.load(f)
+                seed_rows = [Feedback(**fb) for fb in raw_fb]
+
+        if self.database_url:
+            with self._pg_connect() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("TRUNCATE TABLE feedback RESTART IDENTITY;")
+                    for fb in seed_rows:
+                        cur.execute(
+                            """
+                            INSERT INTO feedback (id, client_id, deal_id, reaction, comment, created_at)
+                            VALUES (%s, %s, %s, %s, %s, %s);
+                            """,
+                            (fb.id, fb.client_id, fb.deal_id, fb.reaction, fb.comment, fb.created_at),
+                        )
+                    cur.execute(
+                        "SELECT setval(pg_get_serial_sequence('feedback', 'id'), COALESCE((SELECT MAX(id) FROM feedback), 1), true);"
+                    )
+                conn.commit()
+
+        self.feedback = seed_rows
+        return len(self.feedback)

@@ -50,3 +50,11 @@ export async function postFeedback(payload: {
   if (!res.ok) throw new Error("Failed to post feedback");
   return res.json();
 }
+
+export async function resetDatabase(): Promise<{ status: string; message: string }> {
+  const res = await fetch(`${API_BASE}/feedback/reset`, {
+    method: "POST",
+  });
+  if (!res.ok) throw new Error("Failed to reset database");
+  return res.json();
+}

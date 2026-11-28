@@ -40,3 +40,11 @@ def record_feedback(payload: FeedbackCreate):
         feedback=saved_fb,
         impact_summary=impact
     )
+
+
+@router.post("/reset")
+def reset_feedback_database():
+    """Reset feedback table back to the original seed data."""
+    store = DataStore.get_instance()
+    count = store.reset_feedback()
+    return {"status": "success", "message": f"Database reset to {count} seed feedback records."}
