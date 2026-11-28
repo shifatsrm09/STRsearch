@@ -10,6 +10,7 @@ import {
   postFeedback,
   resetDatabase,
   getDealFeedback,
+  getAllMarketDeals,
   DealFeedbackEntry
 } from "../../lib/api";
 import {
@@ -50,12 +51,14 @@ export default function Home() {
   const [clientDetail, setClientDetail] = useState<ClientDetail | null>(null);
   const [recsData, setRecsData] = useState<RecommendationResponse | null>(null);
   const [marketGuidance, setMarketGuidance] = useState<MarketGuidanceResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<"shortlist" | "markets" | "exclusions" | "liked" | "how_it_works">("shortlist");
+  const [activeTab, setActiveTab] = useState<"shortlist" | "full_market" | "markets" | "exclusions" | "liked" | "how_it_works">("shortlist");
+  const [fullMarketDeals, setFullMarketDeals] = useState<RecommendationItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   // Exclusions filter
   const [exclusionFilter, setExclusionFilter] = useState<string>("all");
+  const [expandedExclusionId, setExpandedExclusionId] = useState<string | null>(null);
   const [showAllRecs, setShowAllRecs] = useState<boolean>(false);
   const [shortlistView, setShortlistView] = useState<"reels" | "list">("reels");
   const [reelViewport, setReelViewport] = useState<"mobile" | "web">("mobile");
@@ -116,14 +119,16 @@ export default function Home() {
       setLoading(true);
       setError(null);
       try {
-        const [detail, recs, guidance] = await Promise.all([
+        const [detail, recs, guidance, allDeals] = await Promise.all([
           getClientDetail(selectedClientId),
           getClientRecommendations(selectedClientId),
-          getClientMarketGuidance(selectedClientId)
+          getClientMarketGuidance(selectedClientId),
+          getAllMarketDeals(selectedClientId),
         ]);
         setClientDetail(detail);
         setRecsData(recs);
         setMarketGuidance(guidance);
+        setFullMarketDeals(allDeals);
       } catch (err: unknown) {
         setError((err instanceof Error ? err.message : "") || "Failed to load recommendation data");
       } finally {
@@ -613,6 +618,24 @@ export default function Home() {
 
           <button
             type="button"
+            onClick={() => setActiveTab("full_market")}
+            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              activeTab === "full_market"
+                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
+                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <Building2 className={`w-5 h-5 ${activeTab === "full_market" ? "text-accent" : "text-secondary"}`} />
+              <span>Full Market</span>
+            </span>
+            <span className="font-mono text-[13px] text-accent">
+              {fullMarketDeals.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("liked")}
             className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === "liked"
@@ -649,14 +672,14 @@ export default function Home() {
         {/* Main Content Area */}
         <main
           className={`desk-main flex-1 min-w-0 min-h-0 w-full transition-all duration-300 ease-out ${
-            activeTab === "shortlist" && shortlistView === "reels"
+            (activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels"
               ? "overflow-hidden !py-0 flex flex-col justify-center"
               : "overflow-y-auto py-4"
           }`}
         >
-        <div className={`w-full max-w-[1440px] mx-auto px-6 ${activeTab === "shortlist" && shortlistView === "reels" ? "" : "space-y-4"}`}>
+        <div className={`w-full max-w-[1440px] mx-auto px-6 ${(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "" : "space-y-4"}`}>
         {loading && <div role="status" className="loading-state">Loading client workspace…</div>}
-        <div hidden={loading} className={activeTab === "shortlist" && shortlistView === "reels" ? "w-full" : "space-y-4"}>
+        <div hidden={loading} className={(activeTab === "shortlist" || activeTab === "full_market") && shortlistView === "reels" ? "w-full" : "space-y-4"}>
 
         {/* Inventory Status Banner (Honest Inventory Gaps) */}
         {recsData && recsData.inventory_status !== "healthy_matches" && (
@@ -685,8 +708,8 @@ export default function Home() {
           </div>
         )}
 
-        {/* TAB 1: SHORTLIST / RECOMMENDED DEALS */}
-        {activeTab === "shortlist" && (
+        {/* TAB 1 & 1B: SHORTLIST / FULL MARKET */}
+        {(activeTab === "shortlist" || activeTab === "full_market") && (
           <div className="space-y-2">
             <div className="fixed right-4 sm:right-8 top-[88px] z-30 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider">
               <span className="text-secondary mr-1">Viewing</span>
@@ -716,11 +739,11 @@ export default function Home() {
               </button>
             </div>
 
-            {primeDeals.length === 0 && !loading && <div className="empty-state"><h4>No eligible properties</h4><p>Review exclusions or explore markets to plan your next conversation.</p></div>}
+            {activeTab === "shortlist" && primeDeals.length === 0 && !loading && <div className="empty-state"><h4>No eligible properties</h4><p>Review exclusions or explore markets to plan your next conversation.</p></div>}
 
-            {shortlistView === "reels" && primeDeals.length > 0 ? (
+            {shortlistView === "reels" && (activeTab === "full_market" ? fullMarketDeals.length > 0 : primeDeals.length > 0) ? (
               <ShortlistReels
-                recommendations={recsData?.recommendations || []}
+                recommendations={activeTab === "full_market" ? fullMarketDeals : recsData?.recommendations || []}
                 onSwipeReaction={handleQuickReaction}
                 onOpenFeedbackModal={handleOpenFeedback}
                 onOpenViewFeedbacks={handleOpenViewFeedbacks}
@@ -728,7 +751,7 @@ export default function Home() {
               />
             ) : (
               <div className="space-y-5 pt-12">
-                {(recsData?.recommendations || []).map((rec) => (
+                {(activeTab === "full_market" ? fullMarketDeals : recsData?.recommendations || []).map((rec) => (
                 <div
                   key={rec.deal_id}
                   className="deal-card bg-panel rounded-xl border p-6 space-y-4"
@@ -994,13 +1017,17 @@ export default function Home() {
 
             {/* Excluded List */}
             <div className="space-y-2.5">
-              {filteredExclusions.map((ex) => (
+              {filteredExclusions.map((ex) => {
+                const fullDeal = fullMarketDeals.find((d) => d.deal_id === ex.deal_id);
+                const isExpanded = expandedExclusionId === ex.deal_id;
+                return (
                 <div
                   key={ex.deal_id}
-                  className={`bg-panel rounded-lg border p-4 text-xs  flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+                  className={`bg-panel rounded-lg border p-4 text-xs space-y-3 ${
                     ex.status === "needs_verification" ? "border-line bg-panel/30" : "border-line"
                   }`}
                 >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-ink">{ex.deal_id}</span>
@@ -1038,9 +1065,109 @@ export default function Home() {
                         </span>
                       </div>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setExpandedExclusionId(isExpanded ? null : ex.deal_id)}
+                      className="px-2.5 py-1.5 rounded-[2px] bg-[#223648] hover:bg-raised border border-line text-accent text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                    >
+                      <span>{isExpanded ? "Show less" : "View more"}</span>
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
                   </div>
+                  </div>
+
+                  {isExpanded && fullDeal && (
+                    <div className="border-t border-line pt-4 space-y-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                        <div>
+                          <span className="text-muted block">Setup incl. 10% buffer</span>
+                          <span className="font-semibold text-ink">
+                            ${fullDeal.financials.setup_with_buffer.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-muted block">Annual cash flow · mid</span>
+                          <span className="font-medium text-accent text-base money">
+                            ${fullDeal.financials.cash_flow.mid.toLocaleString("en-US", { maximumFractionDigits: 0 })}/yr
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-muted block">CoC · low / mid / high</span>
+                          <span className="font-medium text-ink">
+                            {(fullDeal.financials.coc.low * 100).toFixed(1)}% /{" "}
+                            <span className="text-positive">{(fullDeal.financials.coc.mid * 100).toFixed(1)}%</span> /{" "}
+                            {(fullDeal.financials.coc.high * 100).toFixed(1)}%
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-muted block">Year-one tax estimate</span>
+                          <span className="font-semibold text-ink">
+                            ${fullDeal.financials.est_year1_tax_savings.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="deal-reasons grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div className="bg-panel/50 border border-line p-3 rounded-lg">
+                          <span className="font-medium text-positive block mb-0.5">Why it fits</span>
+                          <p className="text-ink leading-relaxed">{fullDeal.why_this_deal}</p>
+                        </div>
+                        <div className="bg-panel/50 border border-line p-3 rounded-lg">
+                          <span className="font-medium text-warning block mb-0.5">The tradeoff</span>
+                          <p className="text-ink leading-relaxed">{fullDeal.compromise}</p>
+                        </div>
+                        <div className="bg-raised/70 border border-line p-3 rounded-lg">
+                          <span className="font-medium text-ink block mb-0.5">Next step</span>
+                          <p className="text-secondary leading-relaxed">{fullDeal.next_step}</p>
+                        </div>
+                      </div>
+
+                      {fullDeal.highlights.length > 0 && (
+                        <div className="flex items-center gap-2 flex-wrap text-xs text-secondary">
+                          <span className="font-semibold text-secondary">Highlights:</span>
+                          {fullDeal.highlights.map((h, i) => (
+                            <span key={i} className="bg-raised px-2 py-0.5 rounded text-secondary border border-line">
+                              {h}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {fullDeal.analyst_notes && (
+                        <p className="text-xs text-secondary italic">Analyst note: {fullDeal.analyst_notes}</p>
+                      )}
+
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickReaction(fullDeal, "down")}
+                          className="px-3 py-1.5 rounded-[2px] bg-[#2a475e]/40 hover:bg-negative/20 border border-line hover:border-negative text-negative text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <ThumbsDown className="w-3.5 h-3.5" />
+                          Dislike
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenFeedback(fullDeal, "up")}
+                          className="px-3 py-1.5 rounded-[2px] bg-[#223648] hover:bg-raised border border-line text-ink hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <MessageSquareQuote className="w-3.5 h-3.5 text-accent" />
+                          Add a Feedback
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleQuickReaction(fullDeal, "up")}
+                          className="px-3.5 py-1.5 rounded-[2px] bg-[#2f5bd8] hover:bg-[#3b68e6] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <ThumbsUp className="w-3.5 h-3.5" />
+                          Like
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -1241,10 +1368,14 @@ export default function Home() {
                   <div>  • appreciation: annual_appreciation × 800</div>
                   <div>  • lifestyle: setting_rank (30/18/5) + turnkey (15)</div>
                   <div>Preference Match (0–30 pts): +15 preferred market, +15/+8 setting rank</div>
-                  <div>Signal Score (±20 pts): learned from Likes, Dislikes, &amp; call notes</div>
+                  <div>Signal Score:</div>
+                  <div>  • Past reactions: +20 Liked, -20 Disliked (-5 if timing-only objection)</div>
+                  <div>  • Dynamic mining (wow_factors + call_summaries + comments): +5/match (max +15), -6 negative</div>
+                  <div>  • Low-reno / turnkey alignment: +8 turnkey, -6 heavy dated setup</div>
+                  <div>  • Comps &amp; analyst notes: +4 conservative vs comps, +3 price drop / existing STR</div>
                 </div>
                 <p className="text-xs text-secondary">
-                  Eligible deals are sorted descending by Fit Score and re-ranked whenever new feedback is saved.
+                  Signals are extracted dynamically from client notes, call summaries, live feedback comments, comps, and analyst notes, re-ranking every shortlist in real time.
                 </p>
               </div>
             </div>

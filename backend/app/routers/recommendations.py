@@ -44,8 +44,9 @@ def get_client_recommendations(client_id: str):
                 excluded_items.append(excluded_item)
 
     client_fb = store.get_client_feedback(client_id)
-    ranked_recs = ranker.rank_eligible_deals(eligible_items, client, client_fb)
-    learned_prefs = signals.get_client_learned_preferences(client_id)
+    client_calls = [cs for cs in store.call_summaries if cs.client_id == client_id]
+    ranked_recs = ranker.rank_eligible_deals(eligible_items, client, client_fb, client_calls)
+    learned_prefs = signals.extract_all_client_signals(client, client_fb, client_calls)["signals"]
 
     # Detect honest inventory gaps
     inventory_status = "healthy_matches"

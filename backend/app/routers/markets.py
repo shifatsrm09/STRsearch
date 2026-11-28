@@ -1,13 +1,35 @@
 from typing import List, Dict, Any, Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 from app.models.market import Market
+from app.models.recommendation import RecommendationItem
 from app.services.data_loader import DataStore
 from app.services.deal_math import calculate_deal_financials
 from app.services.geo_resolver import GeoResolver
 from app.services.filtering import DealFilterEngine
+from app.services.ranking import RankingEngine
+from app.services.signals import SignalEngine
 
 router = APIRouter(tags=["Markets"])
+
+
+@router.get("/markets/deals", response_model=List[RecommendationItem])
+def get_all_market_deals(client_id: Optional[str] = Query(default=None)):
+    """Return all 45 properties in inventory without shortlist/exclusion filtering."""
+    store = DataStore.get_instance()
+    client = next((c for c in store.clients if c.id == client_id), None) or (
+        store.clients[0] if store.clients else None
+    )
+    if not client:
+        return []
+
+    geo = GeoResolver(store.markets)
+    signals = SignalEngine()
+    ranker = RankingEngine(geo, signals)
+    eligible_items = [(deal, calculate_deal_financials(deal, client)) for deal in store.deals]
+    client_fb = store.get_client_feedback(client.id)
+    client_calls = [cs for cs in store.call_summaries if cs.client_id == client.id]
+    return ranker.rank_eligible_deals(eligible_items, client, client_fb, client_calls)
 
 class MarketGuidanceItem(BaseModel):
     market_id: str

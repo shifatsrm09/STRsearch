@@ -1,5 +1,22 @@
-from typing import List, Dict, Any, Optional
+import re
+from typing import List, Dict, Any, Optional, Set
 from datetime import datetime
+
+FEATURE_KEYWORDS: Dict[str, List[str]] = {
+    "pool": ["pool", "inground pool", "pool heater", "swim"],
+    "hot_tub": ["hot tub", "jacuzzi", "spa"],
+    "sauna": ["sauna", "barrel sauna"],
+    "game_room": ["game room", "arcade", "billiards", "movie theater"],
+    "lake_waterfront": ["lake", "waterfront", "water", "dock", "river"],
+    "ski_access": ["ski", "slopes", "lifts", "mountain"],
+    "mountain_view": ["mountain view", "long-range", "scenic view"],
+    "privacy": ["privacy", "wooded", "secluded", "acre", "fenced", "no neighbor"],
+    "pickleball": ["pickleball", "mini golf", "tennis"],
+    "fire_pit": ["fire pit", "firepit", "outdoor fireplace"],
+    "log_cabin": ["log-cabin", "log cabin", "cabin"],
+    "beach": ["beach", "ocean", "coastal", "lanai"],
+    "turnkey_new_build": ["turnkey", "newer build", "recently updated", "low maintenance"],
+}
 
 # Curated, source-verified signals extracted from call summaries and feedback
 # These ensure 100% offline determinism and exact evidence traceability.
@@ -157,4 +174,117 @@ class SignalEngine:
             "strength": "low",
             "quote": comment,
             "effect": f"Recorded client reaction ({reaction})."
+        }
+
+    def extract_all_client_signals(
+        self,
+        client: Any,
+        client_feedback: List[Any],
+        call_summaries: List[Any],
+    ) -> Dict[str, Any]:
+        """
+        Synthesizes precomputed evidence with live extraction across:
+        - client.notes, client.wow_factors, client.renovation_appetite, client.wants_turnkey
+        - all call_summaries for the client
+        - all feedback comments (including newly submitted reactions)
+        """
+        base_signals = list(self.get_client_learned_preferences(client.id))
+        seen_quotes: Set[str] = {s.get("quote", "") for s in base_signals if s.get("quote")}
+
+        comfort_limit = self.get_comfort_limit(client.id)
+        positive_features: Set[str] = set()
+        negative_features: Set[str] = set()
+        timing_only_deals: Set[str] = set()
+        wants_light_reno = bool(
+            getattr(client, "wants_turnkey", False)
+            or (getattr(client, "renovation_appetite", "") or "").lower() in ("light", "none", "turnkey")
+        )
+
+        # 1. Extract from client.wow_factors & client.notes
+        wow_text = " ".join(getattr(client, "wow_factors", []) or []).lower()
+        notes_text = (getattr(client, "notes", "") or "").lower()
+        for feat, kws in FEATURE_KEYWORDS.items():
+            if any(kw in wow_text or kw in notes_text for kw in kws):
+                positive_features.add(feat)
+
+        # 2. Scan all call_summaries dynamically
+        for cs in call_summaries:
+            summary = getattr(cs, "summary", "") or ""
+            s_lower = summary.lower()
+            c_date = getattr(cs, "call_date", "")
+
+            if comfort_limit is None and ("cash" in s_lower or "outlay" in s_lower):
+                m = re.search(r"(?:under|below|max|around|keep.*?under)\s+(?:about\s+)?\$?(\d+(?:,\d+)?)\s*([kKmM])?", s_lower)
+                if m:
+                    val = float(m.group(1).replace(",", ""))
+                    if m.group(2) and m.group(2).lower() == "k":
+                        val *= 1000.0
+                    elif m.group(2) and m.group(2).lower() == "m":
+                        val *= 1_000_000.0
+                    if val >= 50000:
+                        comfort_limit = val
+
+            for feat, kws in FEATURE_KEYWORDS.items():
+                if any(kw in s_lower for kw in kws):
+                    if any(neg in s_lower for neg in ("avoid", "no ", "don't want", "hate")):
+                        negative_features.add(feat)
+                    else:
+                        positive_features.add(feat)
+
+            if any(k in s_lower for k in ("turnkey", "light renovation", "minimal work", "no heavy reno")):
+                wants_light_reno = True
+
+            if summary and summary not in seen_quotes:
+                seen_quotes.add(summary)
+                base_signals.append({
+                    "topic": "call_summary_insight",
+                    "preference": "extracted_from_call",
+                    "strength": "medium",
+                    "source": f"call_{c_date}",
+                    "quote": summary,
+                    "effect": "Extracted client preferences and constraints from call notes.",
+                })
+
+        # 3. Scan all feedback comments (chronological latest per deal + live comments)
+        for fb in client_feedback:
+            comment = (getattr(fb, "comment", "") or "").strip()
+            if not comment:
+                continue
+            c_lower = comment.lower()
+            reaction = getattr(fb, "reaction", "")
+            deal_id = getattr(fb, "deal_id", "")
+
+            if reaction == "down" and any(t in c_lower for t in ("timing", "next quarter", "not ready", "wait")):
+                timing_only_deals.add(deal_id)
+
+            if reaction == "down" and any(r in c_lower for r in ("fix", "renovation", "dated", "kitchen", "too much work")):
+                wants_light_reno = True
+
+            for feat, kws in FEATURE_KEYWORDS.items():
+                if any(kw in c_lower for kw in kws):
+                    if reaction == "up":
+                        positive_features.add(feat)
+                    elif reaction == "down":
+                        negative_features.add(feat)
+
+            if comment not in seen_quotes:
+                parsed = self.parse_new_feedback_signal(comment, reaction)
+                if parsed:
+                    seen_quotes.add(comment)
+                    base_signals.append({
+                        "topic": parsed.get("topic", "feedback_insight"),
+                        "preference": parsed.get("preference", f"reaction_{reaction}"),
+                        "strength": parsed.get("strength", "medium"),
+                        "source": f"feedback_{deal_id}",
+                        "quote": comment,
+                        "effect": parsed.get("effect", ""),
+                    })
+
+        return {
+            "signals": base_signals,
+            "comfort_limit_cash": comfort_limit,
+            "positive_features": positive_features,
+            "negative_features": negative_features,
+            "wants_light_reno": wants_light_reno,
+            "timing_only_deals": timing_only_deals,
         }

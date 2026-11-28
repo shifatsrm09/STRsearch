@@ -9,7 +9,7 @@ from app.models.recommendation import (
     PlanMetadata
 )
 from app.services.geo_resolver import GeoResolver
-from app.services.signals import SignalEngine
+from app.services.signals import SignalEngine, FEATURE_KEYWORDS
 
 class RankingEngine:
     def __init__(self, geo_resolver: GeoResolver, signal_engine: SignalEngine):
@@ -20,7 +20,8 @@ class RankingEngine:
         self,
         eligible_items: List[Tuple[Deal, DealFinancials]],
         client: ClientBase,
-        client_feedback: List[Feedback]
+        client_feedback: List[Feedback],
+        call_summaries: Optional[List[Any]] = None,
     ) -> List[RecommendationItem]:
         """
         Ranks eligible deals based on client's main focus, market/setting preferences,
@@ -41,8 +42,15 @@ class RankingEngine:
             if deal.address:
                 address_to_deals.setdefault(deal.address, []).append((deal, fin))
 
-        comfort_limit = self.signals.get_comfort_limit(client.id)
-        learned_prefs = self.signals.get_client_learned_preferences(client.id)
+        extracted = self.signals.extract_all_client_signals(
+            client, client_feedback, call_summaries or []
+        )
+        comfort_limit = extracted["comfort_limit_cash"]
+        learned_prefs = extracted["signals"]
+        positive_features = extracted["positive_features"]
+        negative_features = extracted["negative_features"]
+        wants_light_reno = extracted["wants_light_reno"]
+        timing_only_deals = extracted["timing_only_deals"]
         
         scored_deals = []
         for deal, fin in eligible_items:
@@ -99,23 +107,64 @@ class RankingEngine:
                     signal_score += 20.0
                     evidence_tags.append(f"Previously upvoted by client ({past_fb.created_at})")
                 elif past_fb.reaction == "down":
-                    signal_score -= 20.0
-                    evidence_tags.append(f"Previously downvoted by client ({past_fb.created_at})")
+                    if deal.id in timing_only_deals:
+                        signal_score -= 5.0
+                        evidence_tags.append(f"Passed previously for timing only ({past_fb.created_at})")
+                    else:
+                        signal_score -= 20.0
+                        evidence_tags.append(f"Previously downvoted by client ({past_fb.created_at})")
 
-            # Check learned preferences (e.g. Hannah's lake preference)
-            for lp in learned_prefs:
-                topic = lp.get("topic")
-                if topic == "waterfront_priority":
-                    # Check if deal has lake/water/dock in highlights
-                    has_water = any("lake" in h.lower() or "dock" in h.lower() or "water" in h.lower() for h in deal.highlights)
-                    if has_water:
-                        signal_score += 15.0
-                        evidence_tags.append("Matches confirmed waterfront/lake priority")
-                elif topic == "skiing_proximity":
-                    has_ski = any("ski" in h.lower() for h in deal.highlights)
-                    if has_ski:
-                        signal_score += 15.0
-                        evidence_tags.append("Matches ski-proximity requirement")
+            # Check learned preferences & wow-factors against highlights + setup_items + analyst_notes
+            deal_searchable = " ".join([
+                " ".join(deal.highlights or []),
+                " ".join(item.item for item in (deal.setup_items or [])),
+                deal.analyst_notes or "",
+            ]).lower()
+
+            matched_feats = []
+            for feat in positive_features:
+                kws = FEATURE_KEYWORDS.get(feat, [])
+                if any(kw in deal_searchable for kw in kws):
+                    matched_feats.append(feat.replace("_", " "))
+            if matched_feats:
+                feat_boost = min(len(matched_feats) * 5.0, 15.0)
+                signal_score += feat_boost
+                evidence_tags.append(f"Matches client priorities: {', '.join(matched_feats[:3])}")
+
+            for neg_feat in negative_features:
+                kws = FEATURE_KEYWORDS.get(neg_feat, [])
+                if any(kw in deal_searchable for kw in kws):
+                    signal_score -= 6.0
+
+            if wants_light_reno:
+                if deal.turnkey:
+                    signal_score += 8.0
+                    evidence_tags.append("Turnkey property aligns with low-renovation preference")
+                elif fin.setup_total > 80000 or "interior dated" in (deal.analyst_notes or "").lower():
+                    signal_score -= 6.0
+
+            # Comps validation signal
+            comp_note = None
+            if deal.comps:
+                avg_comp_rev = sum(c.revenue for c in deal.comps) / len(deal.comps)
+                if avg_comp_rev > 0:
+                    diff_pct = (deal.revenue.mid - avg_comp_rev) / avg_comp_rev
+                    if diff_pct <= -0.05:
+                        signal_score += 4.0
+                        evidence_tags.append(
+                            f"Conservative underwriting: mid rev is {abs(diff_pct)*100:.0f}% below avg comp (${avg_comp_rev:,.0f})"
+                        )
+                    elif diff_pct >= 0.12:
+                        comp_note = f"Mid revenue projection sits {diff_pct*100:.0f}% above avg comp (${avg_comp_rev:,.0f})"
+
+            # Analyst notes actionable signals
+            notes_lower = (deal.analyst_notes or "").lower()
+            if "price dropped" in notes_lower or "open to offers" in notes_lower:
+                signal_score += 3.0
+                evidence_tags.append(deal.analyst_notes.strip())
+            elif "existing str" in notes_lower:
+                signal_score += 3.0
+                evidence_tags.append("Proven existing STR with trailing 12-month history")
 
             # 4. Plan Differentiation (e.g. D-116 vs D-126)
             plan_meta: Optional[PlanMetadata] = None
@@ -162,6 +211,10 @@ class RankingEngine:
                 compromise_parts.append(f"Requires ${fin.setup_total:,.0f} setup renovation work")
             if fin.coc["low"] < 0.05:
                 compromise_parts.append(f"Conservative low CoC is modest at {fin.coc['low']*100:.1f}%")
+            if comp_note:
+                compromise_parts.append(comp_note)
+            if "pool" in positive_features and "septic" in notes_lower and "pool" in notes_lower:
+                compromise_parts.append("Septic location may limit pool placement despite pool interest")
             if not self.geo.is_market_in_preference_list(market, deal.state, client.market_preferences):
                 compromise_parts.append(f"Located in {market_name}, outside client's initial preference list")
 

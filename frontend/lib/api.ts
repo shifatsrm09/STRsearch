@@ -69,6 +69,12 @@ export interface DealFeedbackEntry {
   created_at: string;
 }
 
+export async function getAllMarketDeals(clientId: string): Promise<import("./types").RecommendationItem[]> {
+  const res = await fetch(`${API_BASE}/markets/deals?client_id=${encodeURIComponent(clientId)}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Failed to fetch all market deals");
+  return res.json();
+}
+
 export async function getDealFeedback(
   dealId: string
 ): Promise<{ deal_id: string; feedback: DealFeedbackEntry[] }> {
