@@ -8,7 +8,9 @@ import {
   getClientRecommendations,
   getClientMarketGuidance,
   postFeedback,
-  resetDatabase
+  resetDatabase,
+  getDealFeedback,
+  DealFeedbackEntry
 } from "../../lib/api";
 import {
   ClientSummary,
@@ -36,7 +38,8 @@ import {
   Smartphone,
   Monitor,
   LayoutList,
-  Settings
+  Settings,
+  HelpCircle
 } from "lucide-react";
 import { ShortlistReels } from "../../components/ShortlistReels";
 
@@ -47,7 +50,7 @@ export default function Home() {
   const [clientDetail, setClientDetail] = useState<ClientDetail | null>(null);
   const [recsData, setRecsData] = useState<RecommendationResponse | null>(null);
   const [marketGuidance, setMarketGuidance] = useState<MarketGuidanceResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<"shortlist" | "markets" | "exclusions" | "liked">("shortlist");
+  const [activeTab, setActiveTab] = useState<"shortlist" | "markets" | "exclusions" | "liked" | "how_it_works">("shortlist");
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +69,9 @@ export default function Home() {
   const [feedbackComment, setFeedbackComment] = useState<string>("");
   const [isSubmittingFb, setIsSubmittingFb] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [viewFeedbackDeal, setViewFeedbackDeal] = useState<RecommendationItem | null>(null);
+  const [dealFeedbackList, setDealFeedbackList] = useState<DealFeedbackEntry[]>([]);
+  const [loadingDealFeedback, setLoadingDealFeedback] = useState<boolean>(false);
 
   const feedbackDialogRef = useRef<HTMLDivElement>(null);
 
@@ -134,6 +140,20 @@ export default function Home() {
     setFeedbackComment("");
   };
 
+  const handleOpenViewFeedbacks = async (deal: RecommendationItem) => {
+    setViewFeedbackDeal(deal);
+    setDealFeedbackList([]);
+    setLoadingDealFeedback(true);
+    try {
+      const res = await getDealFeedback(deal.deal_id);
+      setDealFeedbackList(res.feedback);
+    } catch {
+      setDealFeedbackList([]);
+    } finally {
+      setLoadingDealFeedback(false);
+    }
+  };
+
   const handleSubmitFeedback = async () => {
     if (!feedbackDeal || !selectedClientId) return;
     setIsSubmittingFb(true);
@@ -163,6 +183,27 @@ export default function Home() {
 
   const handleQuickReaction = async (deal: RecommendationItem, reaction: "up" | "down") => {
     if (!selectedClientId) return;
+
+    const previousDetail = clientDetail;
+    const optimisticEntry = {
+      id: Date.now(),
+      client_id: selectedClientId,
+      deal_id: deal.deal_id,
+      reaction,
+      comment: "",
+      created_at: new Date().toISOString().slice(0, 10),
+    };
+
+    // Optimistically update Liked counter immediately
+    setClientDetail((prev) =>
+      prev
+        ? {
+            ...prev,
+            feedback_history: [...prev.feedback_history, optimisticEntry],
+          }
+        : prev
+    );
+
     try {
       const res = await postFeedback({
         client_id: selectedClientId,
@@ -182,6 +223,7 @@ export default function Home() {
       setRecsData(updatedRecs);
       setClientDetail(updatedDetail);
     } catch (err: unknown) {
+      setClientDetail(previousDetail);
       alert("Failed to record reaction: " + (err instanceof Error ? err.message : "Please try again"));
     }
   };
@@ -586,6 +628,21 @@ export default function Home() {
               {likedItems.length}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("how_it_works")}
+            className={`px-3.5 py-2.5 rounded-[2px] flex items-center justify-between gap-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              activeTab === "how_it_works"
+                ? "bg-[#223648] border-b-2 md:border-b-0 md:border-l-2 border-steam-blue text-white"
+                : "text-ink hover:bg-[#1e2d3d] hover:text-white border-b-2 md:border-b-0 md:border-l-2 border-transparent"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <HelpCircle className={`w-5 h-5 ${activeTab === "how_it_works" ? "text-accent" : "text-secondary"}`} />
+              <span>How it works?</span>
+            </span>
+          </button>
           </div>
         </aside>
 
@@ -666,6 +723,7 @@ export default function Home() {
                 recommendations={recsData?.recommendations || []}
                 onSwipeReaction={handleQuickReaction}
                 onOpenFeedbackModal={handleOpenFeedback}
+                onOpenViewFeedbacks={handleOpenViewFeedbacks}
                 reelViewport={reelViewport}
               />
             ) : (
@@ -1076,10 +1134,208 @@ export default function Home() {
             )}
           </div>
         )}
+        {/* TAB 5: HOW IT WORKS? (PART A & PART B) */}
+        {activeTab === "how_it_works" && (
+          <div className="space-y-4">
+          <div className="bg-panel border border-line rounded-[2px] p-6 space-y-5">
+            <div className="border-b border-line pb-4 space-y-1">
+              <h2 className="text-base font-semibold text-white">
+                How Part A Underwriting Works
+              </h2>
+              <p className="text-xs text-secondary">
+                Deterministic formulas used in <span className="font-mono text-ink">deal_math.py</span> for every client–property pair.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  1. Setup &amp; Cash Needed
+                </h3>
+                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
+                  <div>Setup (+10% buf) = sum(setup_items) × 1.10</div>
+                  <div>Cash Needed = (Price × Down Payment %) + (Price × Closing Cost %) + Setup (+10% buf)</div>
+                </div>
+                <p className="text-xs text-secondary">
+                  Includes a 10% buffer on all setup/renovation items plus client down payment and deal closing costs.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  2. Loan &amp; Annual Debt Service
+                </h3>
+                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
+                  <div>Loan Amount = Price × (1 - Down Payment %)</div>
+                  <div>r = Annual Rate / 12, n = 360 months (30 yr)</div>
+                  <div>Monthly Pmt = Loan × [r(1 + r)^n] / [(1 + r)^n - 1]</div>
+                  <div>Annual Debt Service = Monthly Pmt × 12</div>
+                </div>
+                <p className="text-xs text-secondary">
+                  Fixed-rate 30-year amortizing mortgage with 12 monthly payments per year.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  3. Cash Flow &amp; Cash-on-Cash (Low / Mid / High)
+                </h3>
+                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
+                  <div>Cash Flow = Revenue - Annual OpEx - (Revenue × Cohost Fee %) - Annual Debt Service</div>
+                  <div>CoC = Cash Flow / Cash Needed</div>
+                </div>
+                <p className="text-xs text-secondary">
+                  Computed independently for Low, Mid, and High revenue scenarios.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  4. Year 1 Tax Shield &amp; Tax ROI
+                </h3>
+                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
+                  <div>Tax ROI = Est. Year 1 Tax Savings / Cash Needed</div>
+                </div>
+                <p className="text-xs text-secondary">
+                  Measures Year 1 depreciation/tax-shield benefit relative to upfront cash invested.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-panel border border-line rounded-[2px] p-6 space-y-5 mt-4">
+            <div className="border-b border-line pb-4 space-y-1">
+              <h2 className="text-base font-semibold text-white">
+                How Part B Eligibility &amp; Ranking Works
+              </h2>
+              <p className="text-xs text-secondary">
+                Deterministic filtering (<span className="font-mono text-ink">filtering.py</span>) and fit scoring (<span className="font-mono text-ink">ranking.py</span>) across all 45 properties.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  1. Eligibility Gates (Hard Exclusions)
+                </h3>
+                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
+                  <div>Budget: purchase_price ≤ client.budget (+ flexibility)</div>
+                  <div>Market: deal market/state ∉ client.avoid_markets</div>
+                  <div>Bedrooms: deal.bedrooms ≥ client.min_bedrooms (must be verified)</div>
+                  <div>Cash-flow floor: mid cash_flow &amp; mid CoC must meet focus minimum</div>
+                </div>
+                <p className="text-xs text-secondary">
+                  Any property failing a gate is moved to the Exclusion tab with the exact rule broken.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-accent">
+                  2. Fit Score Formula (10.0 – 99.0)
+                </h3>
+                <div className="bg-[#111923] border border-line rounded-[2px] p-3 font-mono text-xs text-ink space-y-1">
+                  <div>Fit Score = clamp(Base Score + Preference Match + Signal Score, 10.0, 99.0)</div>
+                  <div>Base Score (10–50 pts):</div>
+                  <div>  • cash_flow: (0.6 × CoC_mid + 0.4 × CoC_low) × 200</div>
+                  <div>  • tax_savings: Tax ROI × 100</div>
+                  <div>  • appreciation: annual_appreciation × 800</div>
+                  <div>  • lifestyle: setting_rank (30/18/5) + turnkey (15)</div>
+                  <div>Preference Match (0–30 pts): +15 preferred market, +15/+8 setting rank</div>
+                  <div>Signal Score (±20 pts): learned from Likes, Dislikes, &amp; call notes</div>
+                </div>
+                <p className="text-xs text-secondary">
+                  Eligible deals are sorted descending by Fit Score and re-ranked whenever new feedback is saved.
+                </p>
+              </div>
+            </div>
+          </div>
+          </div>
+        )}
         </div>
         </div>
       </main>
       </div>
+
+      {/* VIEW DEAL FEEDBACKS MODAL */}
+      {viewFeedbackDeal && (
+        <div
+          className="fixed inset-0 bg-canvas/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="view-feedback-dialog-title"
+        >
+          <div className="bg-panel rounded-[2px] max-w-lg w-full p-6 border border-[#2a475e] shadow-2xl space-y-4">
+            <div className="flex justify-between items-start border-b border-line pb-3">
+              <div>
+                <h3 id="view-feedback-dialog-title" className="text-base font-semibold text-white">
+                  Feedback on {viewFeedbackDeal.deal_id}
+                </h3>
+                <p className="text-xs text-secondary mt-0.5">
+                  {viewFeedbackDeal.address} · {viewFeedbackDeal.market_name}, {viewFeedbackDeal.state}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewFeedbackDeal(null)}
+                aria-label="Close"
+                className="text-secondary hover:text-ink"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="max-h-80 overflow-y-auto space-y-2.5 pr-1">
+              {loadingDealFeedback ? (
+                <p className="text-xs text-secondary py-4 text-center">Loading feedback…</p>
+              ) : dealFeedbackList.length === 0 ? (
+                <p className="text-xs text-secondary py-4 text-center">
+                  No feedback recorded for this property yet.
+                </p>
+              ) : (
+                dealFeedbackList.map((fb) => (
+                  <div
+                    key={fb.id}
+                    className="bg-[#111923] border border-line rounded-[2px] p-3 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-white">
+                        {fb.client_name} <span className="text-secondary font-mono">({fb.client_id})</span>
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold uppercase ${
+                            fb.reaction === "up"
+                              ? "bg-[#2f5bd8]/20 text-accent border border-[#2f5bd8]/50"
+                              : "bg-negative/15 text-negative border border-negative/40"
+                          }`}
+                        >
+                          {fb.reaction === "up" ? "Liked" : "Disliked"}
+                        </span>
+                        <span className="text-[11px] font-mono text-secondary">{fb.created_at}</span>
+                      </div>
+                    </div>
+                    {fb.comment ? (
+                      <p className="text-xs text-ink leading-relaxed">{fb.comment}</p>
+                    ) : (
+                      <p className="text-xs text-secondary italic">No comment added.</p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-line">
+              <button
+                type="button"
+                onClick={() => setViewFeedbackDeal(null)}
+                className="px-4 py-1.5 bg-[#223648] hover:bg-raised border border-line rounded-[2px] text-xs font-semibold text-white transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* FEEDBACK RECORD MODAL */}
       {feedbackDeal && (

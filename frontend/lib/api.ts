@@ -58,3 +58,21 @@ export async function resetDatabase(): Promise<{ status: string; message: string
   if (!res.ok) throw new Error("Failed to reset database");
   return res.json();
 }
+
+export interface DealFeedbackEntry {
+  id: number;
+  client_id: string;
+  client_name: string;
+  deal_id: string;
+  reaction: "up" | "down";
+  comment: string;
+  created_at: string;
+}
+
+export async function getDealFeedback(
+  dealId: string
+): Promise<{ deal_id: string; feedback: DealFeedbackEntry[] }> {
+  const res = await fetch(`${API_BASE}/feedback/deal/${dealId}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Failed to fetch feedback for ${dealId}`);
+  return res.json();
+}

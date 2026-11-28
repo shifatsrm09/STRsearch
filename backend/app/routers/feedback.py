@@ -48,3 +48,10 @@ def reset_feedback_database():
     store = DataStore.get_instance()
     count = store.reset_feedback()
     return {"status": "success", "message": f"Database reset to {count} seed feedback records."}
+
+
+@router.get("/deal/{deal_id}")
+def get_feedback_for_deal(deal_id: str):
+    """Return all feedback and comments across all clients for a specific deal."""
+    store = DataStore.get_instance()
+    return {"deal_id": deal_id, "feedback": store.get_deal_feedback(deal_id)}

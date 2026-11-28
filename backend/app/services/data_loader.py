@@ -130,12 +130,22 @@ class DataStore:
             for c in self.clients
         ]
 
+    def _fetch_client_feedback_from_pg(self, client_id: str) -> List[Feedback]:
+        with self._pg_connect() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute(
+                    "SELECT * FROM feedback WHERE client_id = %s ORDER BY id;",
+                    (client_id,),
+                )
+                return [Feedback(**_normalize_pg_row(r)) for r in cur.fetchall()]
+
     def get_client_by_id(self, client_id: str) -> Optional[ClientDetail]:
         client = next((c for c in self.clients if c.id == client_id), None)
         if not client:
             return None
-            
-        c_feedback = [fb.model_dump() for fb in self.feedback if fb.client_id == client_id]
+
+        feedback_list = self.get_client_feedback(client_id)
+        c_feedback = [fb.model_dump() for fb in feedback_list]
         c_calls = [cs.model_dump() for cs in self.call_summaries if cs.client_id == client_id]
         
         return ClientDetail(
@@ -145,7 +155,35 @@ class DataStore:
         )
 
     def get_client_feedback(self, client_id: str) -> List[Feedback]:
+        if self.database_url:
+            return self._fetch_client_feedback_from_pg(client_id)
         return [fb for fb in self.feedback if fb.client_id == client_id]
+
+    def get_deal_feedback(self, deal_id: str) -> List[Dict[str, Any]]:
+        client_names = {c.id: c.name for c in self.clients}
+        if self.database_url:
+            with self._pg_connect() as conn:
+                with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                    cur.execute(
+                        "SELECT * FROM feedback WHERE deal_id = %s ORDER BY id DESC;",
+                        (deal_id,),
+                    )
+                    rows = [Feedback(**_normalize_pg_row(r)) for r in cur.fetchall()]
+        else:
+            rows = [fb for fb in reversed(self.feedback) if fb.deal_id == deal_id]
+
+        return [
+            {
+                "id": fb.id,
+                "client_id": fb.client_id,
+                "client_name": client_names.get(fb.client_id, fb.client_id),
+                "deal_id": fb.deal_id,
+                "reaction": fb.reaction,
+                "comment": fb.comment,
+                "created_at": fb.created_at,
+            }
+            for fb in rows
+        ]
 
     def add_feedback(self, fb_create: FeedbackCreate) -> Feedback:
         """
@@ -208,10 +246,10 @@ class DataStore:
                     for fb in seed_rows:
                         cur.execute(
                             """
-                            INSERT INTO feedback (id, client_id, deal_id, reaction, comment, created_at)
-                            VALUES (%s, %s, %s, %s, %s, %s);
+                            INSERT INTO feedback (client_id, deal_id, reaction, comment, created_at)
+                            VALUES (%s, %s, %s, %s, %s);
                             """,
-                            (fb.id, fb.client_id, fb.deal_id, fb.reaction, fb.comment, fb.created_at),
+                            (fb.client_id, fb.deal_id, fb.reaction, fb.comment, fb.created_at),
                         )
                     cur.execute(
                         "SELECT setval(pg_get_serial_sequence('feedback', 'id'), COALESCE((SELECT MAX(id) FROM feedback), 1), true);"

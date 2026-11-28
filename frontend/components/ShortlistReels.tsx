@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { RecommendationItem } from "../lib/types";
+import { getDealFeedback, DealFeedbackEntry } from "../lib/api";
 import { PropertyVectorArt } from "./PropertyVectorArt";
 import {
   Bed,
@@ -12,12 +13,15 @@ import {
   ChevronDown,
   Layers,
   MessageSquarePlus,
+  MessageSquare,
+  ArrowLeft,
 } from "lucide-react";
 
 interface ShortlistReelsProps {
   recommendations: RecommendationItem[];
   onSwipeReaction: (deal: RecommendationItem, reaction: "up" | "down") => Promise<void>;
   onOpenFeedbackModal: (deal: RecommendationItem, reaction: "up" | "down") => void;
+  onOpenViewFeedbacks?: (deal: RecommendationItem) => void;
   reelViewport?: "mobile" | "web";
 }
 
@@ -25,6 +29,7 @@ export function ShortlistReels({
   recommendations,
   onSwipeReaction,
   onOpenFeedbackModal,
+  onOpenViewFeedbacks,
   reelViewport = "mobile",
 }: ShortlistReelsProps) {
   // Keep a stable reel queue order so swiping left/right never removes or reshuffles
@@ -39,6 +44,9 @@ export function ShortlistReels({
   const [sessionReactions, setSessionReactions] = useState<Record<string, "up" | "down">>({});
   const [expandedDealId, setExpandedDealId] = useState<string | null>(null);
   const [hasOverflow, setHasOverflow] = useState<boolean>(false);
+  const [feedbackViewDealId, setFeedbackViewDealId] = useState<string | null>(null);
+  const [dealFeedbackList, setDealFeedbackList] = useState<DealFeedbackEntry[]>([]);
+  const [loadingDealFeedback, setLoadingDealFeedback] = useState<boolean>(false);
 
   // Track exiting card (either angled sideways swipe or vertical reel scroll) and incoming entry offset
   const [exitingCard, setExitingCard] = useState<{
@@ -97,10 +105,38 @@ export function ShortlistReels({
 
   useEffect(() => {
     setExpandedDealId(null);
+    setFeedbackViewDealId(null);
     if (bodyScrollRef.current) {
       bodyScrollRef.current.scrollTop = 0;
     }
   }, [rec?.deal_id]);
+
+  const handleOpenFeedbackView = async (deal: RecommendationItem) => {
+    setFeedbackViewDealId(deal.deal_id);
+    setDealFeedbackList([]);
+    setLoadingDealFeedback(true);
+    try {
+      const res = await getDealFeedback(deal.deal_id);
+      setDealFeedbackList(res.feedback);
+    } catch {
+      setDealFeedbackList([]);
+    } finally {
+      setLoadingDealFeedback(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!feedbackViewDealId) return;
+    let cancelled = false;
+    getDealFeedback(feedbackViewDealId)
+      .then((res) => {
+        if (!cancelled) setDealFeedbackList(res.feedback);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [feedbackViewDealId, recommendations]);
 
   // Show every block that fits with at least a 15px gap above "View more";
   // hide only blocks that would cross into that 15px buffer until expanded.
@@ -145,7 +181,7 @@ export function ShortlistReels({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [rec?.deal_id, expandedDealId, rec, reelViewport]);
+  }, [rec?.deal_id, expandedDealId, rec, reelViewport, feedbackViewDealId]);
 
   const goToIndex = useCallback(
     (nextIdx: number, instant = false) => {
@@ -463,10 +499,71 @@ export function ShortlistReels({
           </div>
         </div>
 
-        {/* Card Body: shows full content naturally; in web view uses 2-column layout without View more */}
+        {/* Card Body: shows full content naturally; or inline feedbacks view */}
         {(() => {
           const isWeb = reelViewport === "web";
           const isExpanded = isScrollable && expandedDealId === cardRec.deal_id;
+          const isViewingFeedbacks = isScrollable && feedbackViewDealId === cardRec.deal_id;
+
+          if (isViewingFeedbacks) {
+            return (
+              <div className="flex-1 min-h-0 flex flex-col bg-panel">
+                <div className="shrink-0 px-4 py-2.5 border-b border-line flex items-center justify-between bg-[#111923]">
+                  <button
+                    type="button"
+                    onClick={() => setFeedbackViewDealId(null)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-white transition-colors"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Back to deal
+                  </button>
+                  <span className="text-[11px] font-mono text-secondary">
+                    Feedbacks ({dealFeedbackList.length})
+                  </span>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-2.5">
+                  {loadingDealFeedback ? (
+                    <p className="text-xs text-secondary py-6 text-center">Loading feedback…</p>
+                  ) : dealFeedbackList.length === 0 ? (
+                    <p className="text-xs text-secondary py-6 text-center">
+                      No feedback recorded for this property yet.
+                    </p>
+                  ) : (
+                    dealFeedbackList.map((fb) => (
+                      <div
+                        key={fb.id}
+                        className="bg-[#111923] border border-line rounded-[2px] p-3 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-white">
+                            {fb.client_name}{" "}
+                            <span className="text-secondary font-mono">({fb.client_id})</span>
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold uppercase ${
+                                fb.reaction === "up"
+                                  ? "bg-[#2f5bd8]/20 text-accent border border-[#2f5bd8]/50"
+                                  : "bg-negative/15 text-negative border border-negative/40"
+                              }`}
+                            >
+                              {fb.reaction === "up" ? "Liked" : "Disliked"}
+                            </span>
+                            <span className="text-[11px] font-mono text-secondary">{fb.created_at}</span>
+                          </div>
+                        </div>
+                        {fb.comment ? (
+                          <p className="text-xs text-ink leading-relaxed">{fb.comment}</p>
+                        ) : (
+                          <p className="text-xs text-secondary italic">No comment added.</p>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            );
+          }
 
           const financialsBlock = (
             <div data-reel-block className="grid grid-cols-2 gap-2">
@@ -622,12 +719,25 @@ export function ShortlistReels({
                   </>
                 )}
 
+                {!isWeb && isScrollable && hasOverflow && !isExpanded && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedDealId(cardRec.deal_id)}
+                      className="text-xs font-semibold text-accent hover:text-white inline-flex items-center gap-1 transition-colors"
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                      View more
+                    </button>
+                  </div>
+                )}
+
                 {!isWeb && isExpanded && (
                   <div className="pt-2">
                     <button
                       type="button"
                       onClick={() => setExpandedDealId(null)}
-                      className="w-full py-1.5 px-3 rounded-[2px] bg-[#223648] hover:bg-raised border border-line hover:border-accent text-accent text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                      className="text-xs font-semibold text-accent hover:text-white inline-flex items-center gap-1 transition-colors"
                     >
                       <ChevronUp className="w-3.5 h-3.5" />
                       Show less
@@ -636,15 +746,15 @@ export function ShortlistReels({
                 )}
               </div>
 
-              {!isWeb && isScrollable && hasOverflow && !isExpanded && (
+              {isScrollable && (
                 <div className="shrink-0 px-4 pb-2.5 pt-1 bg-panel">
                   <button
                     type="button"
-                    onClick={() => setExpandedDealId(cardRec.deal_id)}
+                    onClick={() => handleOpenFeedbackView(cardRec)}
                     className="w-full py-1.5 px-3 rounded-[2px] bg-[#223648] hover:bg-raised border border-line hover:border-accent text-accent text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <ChevronDown className="w-3.5 h-3.5" />
-                    View more
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    View feedbacks
                   </button>
                 </div>
               )}
@@ -669,10 +779,10 @@ export function ShortlistReels({
             type="button"
             onClick={() => onOpenFeedbackModal(cardRec, "up")}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] text-secondary hover:text-white text-[11px] font-medium transition-colors"
-            title="Add detailed comment"
+            title="Add a Feedback"
           >
             <MessageSquarePlus className="w-3.5 h-3.5 text-accent" />
-            <span>Add note</span>
+            <span>Add a Feedback</span>
           </button>
 
           <button
